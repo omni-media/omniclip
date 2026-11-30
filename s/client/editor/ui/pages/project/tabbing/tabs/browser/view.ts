@@ -10,13 +10,16 @@ import {MediaDrag} from "./drag-drop.js"
 import {Breadcrumb} from "./views/breadcrumb.js"
 import {MediaSearch} from "./search/controller.js"
 import themeCss from "../../../../../../theme.css.js"
+import {Idx} from "../../../../../logic/parts/index.js"
 import aiSearchCss from "./renderers/search/style.css.js"
 import {createAiSearch} from "./renderers/search/renderer.js"
+import {Strata} from "../../../../../../context/parts/strata.js"
 import {type MediaItem} from "./views/media-item-preview/view.js"
 import textSvg from "../../../../../icons/gravity-ui/text.svg.js"
 import transitionSvg from "../../../../../icons/transition.svg.js"
 import folderSvg from "../../../../../icons/gravity-ui/folder.svg.js"
 import type {EditorContext} from "../../../../../../context/context.js"
+import {removeMediaModal} from "../../../../../logic/modals/media/remove.js"
 import {transitionDropTargets} from "../edit/canvas/drop_targets/transition.js"
 import {BrowserTab, DEFAULT_TEXT_DURATION, DEFAULT_TRANSITION_DURATION, MEDIA_GROUP, TEXT_PRESETS, TextPreset, TRANSITIONS} from "./constants.js"
 
@@ -76,20 +79,37 @@ export const BrowserTabPanel = shadow((context: EditorContext) => {
 		if (!item.isKind("file"))
 			return
 
-		const {hash} = item.specimen
-		const inUse = context.strata.timeline.state.items.some(item =>
-			"mediaHash" in item && item.mediaHash === hash
-		)
+		const {hash, label} = item.specimen
+		const allMedia = library === cargo.editorLibrary
 
-		// TODO: should be toast instead
-		if (inUse) {
-			alert("Remove clips using this media before removing it from the bin.")
-			return
+		let projects = 0
+		let clips = 0
+
+		if (allMedia) {
+			const countClips = (items: Idx.AnyItem[]) =>
+				items.filter(item => Idx.isMediaItem(item) && item.mediaHash === hash).length
+
+			for (const {state} of await Strata.loadProjects()) {
+				const count = countClips(state.edit.present.timeline.items)
+				if (count)
+					projects++
+				clips += count
+			}
 		}
 
+		const confirmed = await context.modals.openModal(
+			removeMediaModal(label, allMedia, clips, projects)
+		)
+		if (!confirmed)
+			return
+
 		await library.delete(item)
-		if (hash && library === cargo.editorLibrary)
+		if (hash && allMedia) {
+			context.project.resources.delete(hash)
+			await context.player.reload()
+			context.session.canvas.scheduleDraw()
 			await aiSearch.removeIndex(hash)
+		}
 	}
 
 	useOnce(() => {

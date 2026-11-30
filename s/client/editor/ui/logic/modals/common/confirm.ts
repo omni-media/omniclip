@@ -36,6 +36,10 @@ export const confirmModal = ({
 				> p {
 					margin: 0;
 				}
+
+				> p + p {
+					margin-top: 0.75em;
+				}
 			}
 		`)
 

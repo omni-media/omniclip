@@ -1,18 +1,23 @@
 
-import {Cellar} from "@e280/quay"
-import {Datafile, Kind, Omni} from "@omnimedia/omnitool"
+import {dedupe} from "@e280/stz"
+import {Datafile, Kind} from "@omnimedia/omnitool"
 
 import {Strata} from "./strata.js"
+import {Idx} from "../../ui/logic/parts/index.js"
 import type {CargoController} from "../controllers/cargo.js"
 
 export async function hydrateProject(
 	cargo: CargoController,
-	omni: Omni,
-	cellar: Cellar,
 	strata: Strata
 ) {
-	for await (const record of cargo.projectLibrary.records())
-		await cargo.loadMedia(record)
+	const hashes = dedupe(strata.timeline.state.items
+		.filter(Idx.isMediaItem)
+		.map(item => item.mediaHash))
+	for (const hash of hashes) {
+		const item = cargo.editorLibrary.findByHash(hash)
+		if (item)
+			await cargo.loadMedia(item.specimen)
+	}
 
 	// hydrate saved bg remover images for omnitool to use
 	for (const meta of strata.trunk.get().metadata.items.filter(item => item.bgRemoved)) {
@@ -24,8 +29,8 @@ export async function hydrateProject(
 		if (!image)
 			continue
 
-		const cask = await cellar.load(image.mediaHash)
-		await omni.load({
+		const cask = await cargo.cellar.load(image.mediaHash)
+		await cargo.project.load({
 			[image.mediaHash]: Datafile.make(new Blob([cask.file], {type: "image/png"}), {
 				filename: `${image.mediaHash}.png`,
 				hash: image.mediaHash

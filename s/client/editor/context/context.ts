@@ -3,6 +3,7 @@ import {microbounce} from "@e280/stz"
 import {ms, Kind, type TimelineFile} from "@omnimedia/omnitool"
 import type {AssistantContext} from "@omnimedia/omniso/assistant/types"
 
+import {Idx} from "../ui/logic/parts/index.js"
 import {prepareViews} from "../ui/views/views.js"
 import {McpController} from "./controllers/mcp.js"
 import {ModalManager} from "./parts/modal/modal.js"
@@ -20,9 +21,14 @@ export class EditorContext {
 
 	#stopPlaybackTick
 	#stopEditSync
+	#stopMediaSync
+	#disposed = false
 
 	constructor(private requirements: Requirements) {
 		this.strata.syncOutliner()
+		this.#stopMediaSync = this.controllers.cargo.editorLibrary.fileAdded.sub(({hash}) =>
+			this.#restoreMedia(hash).catch(error => console.error("Failed to restore media", error))
+		)
 
 		this.#stopPlaybackTick = requirements.controllers.player.playback.onTick.on(() => {
 			this.session.$playhead(ms(requirements.controllers.player.currentTime))
@@ -35,6 +41,17 @@ export class EditorContext {
 			this.session.stage.refresh()
 		}))
 
+	}
+
+	async #restoreMedia(hash: string) {
+		const {items} = this.strata.timeline.state
+		if (this.project.resources.get(hash)) return
+		if (!items.some(item => Idx.isMediaItem(item) && item.mediaHash === hash)) return
+		const {cargo} = this.controllers
+		await cargo.resolveMedia(hash)
+		if (this.#disposed) return
+		this.session.canvas.scheduleDraw()
+		await this.player.reload()
 	}
 
 	get session() { return this.requirements.session }
@@ -58,9 +75,9 @@ export class EditorContext {
 			playhead: this.session.$playhead(),
 			viewedItemId: this.session.$viewedItemId(),
 			selectedItemId: this.session.$selectedItem(),
-			media: Array.from(hashes, mediaHash => {
-				const {filename, blob, duration} = this.project.resources.require(mediaHash)
-				return {mediaHash, filename, type: blob.type, duration}
+			media: Array.from(hashes).flatMap(mediaHash => {
+				const resource = this.project.resources.get(mediaHash)
+				return resource ? [{mediaHash, filename: resource.filename, type: resource.blob.type, duration: resource.duration}] : []
 			}),
 			kinds: Object.fromEntries(
 				Object.entries(Kind).filter((entry): entry is [string, number] => typeof entry[1] === "number")
@@ -69,6 +86,8 @@ export class EditorContext {
 	}
 
 	dispose = () => {
+		this.#disposed = true
+		this.#stopMediaSync()
 		this.mcp.dispose()
 		this.#stopPlaybackTick()
 		this.#stopEditSync()

@@ -19,7 +19,7 @@ export async function setupRequirements(projectId: string) {
 	const project = new Omni(driver)
 
 	const cargo = await CargoController.setup(strata, cellar, project)
-	await hydrateProject(cargo, project, cellar, strata)
+	await hydrateProject(cargo, strata)
 
 	const player = await project.playback(strata.timeline.state as TimelineFile)
 	const session = new OmniSession({
@@ -27,7 +27,7 @@ export async function setupRequirements(projectId: string) {
 		player,
 		driver,
 		resolveMedia: item => "mediaHash" in item
-			? project.resources.require(item.mediaHash)
+			? project.resources.get(item.mediaHash) ?? null
 			: null,
 	})
 	const controllers = {cargo, player, assistant: new AssistantController(session)}

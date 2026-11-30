@@ -12,6 +12,10 @@ export namespace Idx {
 	export type Struct = Item.Sequence | Item.Stack
 	export type AnyItem = Item.Any
 
+	export function isMediaItem(item: AnyItem): item is Extract<AnyItem, {mediaHash: string}> {
+		return "mediaHash" in item
+	}
+
 	export function isSequence(kind: Kind) {
 		return kind === Kind.Sequence
 	}
@@ -87,7 +91,7 @@ export class Index {
 			if (item.enabled === false) return
 			if (Idx.isStruct(item))
 				item.childrenIds.forEach(visit)
-			else if ('mediaHash' in item)
+			else if (Idx.isMediaItem(item))
 				items.push(item)
 		}
 		visit(rootId)

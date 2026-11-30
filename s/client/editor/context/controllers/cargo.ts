@@ -29,16 +29,14 @@ export class CargoController {
 	}
 
 	async resolveMedia(hash: string) {
-		try {
-			return this.project.resources.require(hash)
-		}
-		catch {
-			const item = this.editorLibrary.findByHash(hash)
-			if (!item) throw new Error("The media file is no longer in the library.")
-			const {mime, label} = item.specimen
-			await this.loadMedia({hash, mime, label})
-			return this.project.resources.require(hash)
-		}
+		const resource = this.project.resources.get(hash)
+		if (resource) return resource
+
+		const item = this.editorLibrary.findByHash(hash)
+		if (!item) throw new Error("The media file is no longer in the library.")
+		const {mime, label} = item.specimen
+		await this.loadMedia({hash, mime, label})
+		return this.project.resources.require(hash)
 	}
 
 	async refresh() {

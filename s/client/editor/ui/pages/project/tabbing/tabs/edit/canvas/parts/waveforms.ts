@@ -51,10 +51,8 @@ export class TimelineWaveforms {
 
 		const media = this.canvas.deps.resolveMedia(clip)
 
-		if (!media) {
-			this.#drawMissingMedia(ctx, box)
+		if (!media)
 			return
-		}
 
 		const entry = this.#entry(clip)
 		this.#sync(entry, box, clip, range)
@@ -107,20 +105,6 @@ export class TimelineWaveforms {
 
 		this.#entries.set(clip.id, entry)
 		return entry
-	}
-
-	#drawMissingMedia(ctx: CanvasRenderingContext2D, box: TimelineClipBox) {
-		ctx.save()
-		ctx.beginPath()
-		ctx.roundRect(box.x, box.y, box.width, box.height, metrics.clipRadius)
-		ctx.clip()
-		ctx.fillStyle = "rgba(0, 0, 0, 0.18)"
-		ctx.fillRect(box.x, box.y, box.width, box.height)
-		ctx.fillStyle = styles.text
-		ctx.font = "12px sans-serif"
-		ctx.textBaseline = "middle"
-		ctx.fillText("missing media for clip", box.x + metrics.labelInsetX, box.y + box.height / 2)
-		ctx.restore()
 	}
 
 	#sync(entry: Entry, box: TimelineClipBox, clip: Idx.AudioItem, range: [number, number]) {

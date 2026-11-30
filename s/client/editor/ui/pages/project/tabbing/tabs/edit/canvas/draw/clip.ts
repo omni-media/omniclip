@@ -152,13 +152,23 @@ export function drawClip(canvas: TimelineCanvas, clip: TimelineClipBox) {
 	)
 	ctx.clip()
 
-	if (clip.kind === Kind.Video)
+	const item = canvas.index.getItemMaybe(clip.itemId)
+	const missing = item && "mediaHash" in item && !canvas.deps.resolveMedia(item)
+	if (missing) {
+		ctx.fillStyle = "rgba(0, 0, 0, 0.35)"
+		ctx.fillRect(contentBox.x, contentBox.y, contentBox.width, contentBox.height)
+		ctx.fillStyle = "#f0a5a5"
+		ctx.font = "12px sans-serif"
+		ctx.textBaseline = "middle"
+		ctx.fillText(`Missing media: ${item.label ?? "file"}`, contentBox.x + metrics.labelInsetX, contentBox.y + contentBox.height / 2)
+	}
+	else if (clip.kind === Kind.Video)
 		canvas.filmstrips.draw(ctx, contentBox)
 
-	if (clip.kind === Kind.Audio)
+	else if (clip.kind === Kind.Audio)
 		canvas.waveforms.draw(ctx, contentBox)
 
-	if (clip.kind === Kind.Clip) {
+	else if (clip.kind === Kind.Clip) {
 		const filmstripHeight = contentBox.height * 0.65
 		canvas.filmstrips.draw(ctx, {...contentBox, height: filmstripHeight})
 		canvas.waveforms.draw(ctx, {
