@@ -16,7 +16,7 @@ export async function hydrateProject(
 	for (const hash of hashes) {
 		const item = cargo.editorLibrary.findByHash(hash)
 		if (item)
-			await cargo.loadMedia(item.specimen)
+			await cargo.loadMedia({...item.specimen, hash})
 	}
 
 	// hydrate saved bg remover images for omnitool to use
