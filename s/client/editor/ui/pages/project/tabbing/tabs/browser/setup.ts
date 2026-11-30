@@ -17,7 +17,7 @@ type SetupMediaGroupOptions = {
 export function setupMediaGroup({group, library, drag, onAdd, onRemove}: SetupMediaGroupOptions) {
 	library.config.renderLabel = item => item.isKind("folder") ? FolderLabel(library, item) : item.specimen.label
 	library.config.renderPreview = item => item.isKind("folder")
-		? FolderPreview(library, item, drag)
+		? FolderPreview(library, item, drag, event => onRemove(event, item))
 		: MediaItemPreview({
 			item,
 			library,

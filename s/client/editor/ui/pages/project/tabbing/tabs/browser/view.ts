@@ -1,5 +1,6 @@
 
 import {html} from "lit"
+import {isHappy} from "@e280/stz"
 import {shadow, useCss, useOnce, useSignal, useMount} from "@e280/sly"
 import {Item, Media, O, transform, type Transition} from "@omnimedia/omnitool"
 import {components as quayComponents, dom, type MediaFormat, type MediaLibrary} from "@e280/quay"
@@ -8,6 +9,7 @@ import styleCss from "./style.css.js"
 import {setupMediaGroup} from "./setup.js"
 import {MediaDrag} from "./drag-drop.js"
 import {Breadcrumb} from "./views/breadcrumb.js"
+import {getFiles} from "../../utils/get-files.js"
 import {MediaSearch} from "./search/controller.js"
 import themeCss from "../../../../../../theme.css.js"
 import {Idx} from "../../../../../logic/parts/index.js"
@@ -76,39 +78,41 @@ export const BrowserTabPanel = shadow((context: EditorContext) => {
 		event.preventDefault()
 		event.stopPropagation()
 
-		if (!item.isKind("file"))
-			return
-
-		const {hash, label} = item.specimen
+		const files = getFiles(item)
+		const {label} = item.specimen
+		const folder = item.isKind("folder")
 		const allMedia = library === cargo.editorLibrary
+		const hashes = new Set(files.map(file => file.hash).filter(isHappy))
 
 		let projects = 0
 		let clips = 0
 
-		if (allMedia) {
-			const countClips = (items: Idx.AnyItem[]) =>
-				items.filter(item => Idx.isMediaItem(item) && item.mediaHash === hash).length
-
+		if (allMedia && hashes.size) {
 			for (const {state} of await Strata.loadProjects()) {
-				const count = countClips(state.edit.present.timeline.items)
+				const count = state.edit.present.timeline.items
+					.filter(item => Idx.isMediaItem(item) && hashes.has(item.mediaHash)).length
 				if (count)
 					projects++
 				clips += count
 			}
 		}
 
-		const confirmed = await context.modals.openModal(
-			removeMediaModal(label, allMedia, clips, projects)
-		)
-		if (!confirmed)
-			return
+		if (!folder || files.length) {
+			const confirmed = await context.modals.openModal(
+				removeMediaModal(label, allMedia, clips, projects, folder ? files.length : undefined)
+			)
+			if (!confirmed)
+				return
+		}
 
 		await library.delete(item)
-		if (hash && allMedia) {
-			context.project.resources.delete(hash)
+		if (hashes.size && allMedia) {
+			for (const hash of hashes)
+				context.project.resources.delete(hash)
 			await context.player.reload()
 			context.session.canvas.scheduleDraw()
-			await aiSearch.removeIndex(hash)
+			for (const hash of hashes)
+				await aiSearch.removeIndex(hash)
 		}
 	}
 
