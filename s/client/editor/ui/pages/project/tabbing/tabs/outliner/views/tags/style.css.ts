@@ -66,6 +66,8 @@ wa-button {
 
 #create-tag {
 	&::part(button) {
+		display: grid;
+		place-items: center;
 		width: 32px;
 		height: 32px;
 		background: #161616;
@@ -73,6 +75,7 @@ wa-button {
 	}
 
 	& svg {
+		display: block;
 		width: 16px;
 		height: 16px;
 	}

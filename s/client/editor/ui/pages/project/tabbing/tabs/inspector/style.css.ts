@@ -11,8 +11,9 @@ export default css`@layer view {
 	--inspector-text: #e7e7e7;
 	--inspector-muted: #9d9d9d;
 	--inspector-divider: rgb(255 255 255 / 6%);
-	display: block;
-	flex: none;
+	display: flex;
+	flex: 1 0 auto;
+	flex-direction: column;
 	background: var(--inspector-bg);
 	color: var(--inspector-text);
 }
@@ -21,7 +22,7 @@ export default css`@layer view {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	height: 100%;
+	flex: 1;
 	padding: 1em;
 	color: var(--inspector-muted);
 	font-size: var(--font-size-xs);
