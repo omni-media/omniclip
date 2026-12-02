@@ -2,6 +2,7 @@ import {Cellar} from "@e280/quay"
 import {Driver, Omni, TimelineFile} from "@omnimedia/omnitool"
 
 import {Strata} from "./strata.js"
+import {ToastManager} from "./toast/toast.js"
 import {hydrateProject} from "./hydration.js"
 import {OmniSession} from "../../ui/logic/session.js"
 import {CargoController} from "../controllers/cargo.js"
@@ -22,15 +23,17 @@ export async function setupRequirements(projectId: string) {
 	await hydrateProject(cargo, strata)
 
 	const player = await project.playback(strata.timeline.state as TimelineFile)
+	const toasts = new ToastManager()
 	const session = new OmniSession({
 		strata,
 		player,
 		driver,
+		toasts,
 		resolveMedia: item => "mediaHash" in item
 			? project.resources.get(item.mediaHash) ?? null
 			: null,
 	})
 	const controllers = {cargo, player, assistant: new AssistantController(session)}
 	const keybindings = await Keybindings.setup(session)
-	return {strata, controllers, tabs, keybindings, project, driver, session}
+	return {strata, controllers, tabs, keybindings, project, driver, session, toasts}
 }

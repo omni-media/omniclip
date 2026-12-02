@@ -27,7 +27,10 @@ export class EditorContext {
 	constructor(private requirements: Requirements) {
 		this.strata.syncOutliner()
 		this.#stopMediaSync = this.controllers.cargo.editorLibrary.fileAdded.sub(({hash}) =>
-			this.#restoreMedia(hash).catch(error => console.error("Failed to restore media", error))
+			this.#restoreMedia(hash).catch(error => {
+				console.error("Failed to restore media", error)
+				void this.toasts.show("Could not restore the missing media to the timeline.", "danger")
+			})
 		)
 
 		this.#stopPlaybackTick = requirements.controllers.player.playback.onTick.on(() => {
@@ -55,6 +58,7 @@ export class EditorContext {
 	}
 
 	get session() { return this.requirements.session }
+	get toasts() { return this.requirements.toasts }
 	get strata() { return this.requirements.strata }
 	get controllers() { return this.requirements.controllers }
 	get assistant() {return this.controllers.assistant}

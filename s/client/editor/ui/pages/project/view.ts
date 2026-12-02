@@ -56,8 +56,10 @@ export const ProjectPage = shadow((router: AppRouter, projectId: string) => {
 
 		const openSettings = async () => {
 			const settings = await context.modals.openModal(settingsModal())
-			if(settings)
+			if(settings) {
 				context.strata.settings.mutate(s => Object.assign(s, settings))
+				void context.toasts.show("Project settings applied", "success")
+			}
 		}
 
 		const openShortcuts = () => context.modals.openModal(shortcutsModal())
@@ -165,6 +167,7 @@ export const ProjectPage = shadow((router: AppRouter, projectId: string) => {
 				</div>
 
 				${context.modals.render()}
+				${context.toasts.render()}
 				${Assistant(context, assistantOpen)}
 			</div>
 	`

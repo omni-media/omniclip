@@ -173,8 +173,10 @@ export class Dragger {
 		state: DragState,
 	) {
 		// A null drop can still mean a position change, so keep blocked drops separate.
-		if (state.blockedByRules)
+		if (state.blockedByRules) {
+			void session.toasts.show("This container's rules don't allow that item.", "warning")
 			return
+		}
 
 		const drop = session.$drop()
 		const ghost = session.$ghostClip()

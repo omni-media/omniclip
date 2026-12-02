@@ -21,12 +21,11 @@ export class MediaDrag {
 	#scrollPanel: HTMLElement | null = null
 	#drag: loot.DragAndDrops<DraggedMedia, MediaDestination>
 
-	constructor(private allMedia: MediaLibrary, private project: MediaLibrary) {
+	constructor(private allMedia: MediaLibrary, private project: MediaLibrary, private onError: (error: unknown) => void) {
 		this.#drag = new loot.DragAndDrops({
 			acceptDrop: (_event, source, target) => {
 				const action = this.#action(source, target)
-				if (action) void action().catch(error => alert(error instanceof Error ? error.message : String(error)))
-				// TODO: should be toast instead
+				if (action) void action().catch(this.onError)
 			},
 		})
 	}

@@ -20,6 +20,7 @@ import {copyTags} from "../../context/parts/tags/ops.js"
 import {ruleConflictMessage} from "./utils/rule-conflict.js"
 import type {TimelinePatch} from "@omnimedia/omniso/timeline"
 import {trim} from "./parts/interactions/trim/parts/action.js"
+import type {ToastManager} from "../../context/parts/toast/toast.js"
 import type {DropIntent} from "./parts/interactions/drag/parts/intent.js"
 import {resizeTransition} from "./parts/interactions/trim/parts/transition.js"
 import {TimelineCanvas} from "../pages/project/tabbing/tabs/edit/canvas/canvas.js"
@@ -57,6 +58,7 @@ export class OmniSession {
 		strata: Strata,
 		player: VideoPlayer,
 		driver: Driver,
+		toasts: ToastManager,
 		resolveMedia: (item: Item.Any) => Resource.Media | null,
 	}) {
 		this.canvas = new TimelineCanvas({
@@ -111,6 +113,8 @@ export class OmniSession {
 	get timeline() {
 		return this.deps.strata.timeline
 	}
+
+	get toasts() { return this.deps.toasts }
 
 	getId() { return hex.random(16) }
 

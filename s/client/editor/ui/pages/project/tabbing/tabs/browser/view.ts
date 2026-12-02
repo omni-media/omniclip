@@ -30,8 +30,13 @@ dom.register(quayComponents, {soft: true})
 export const BrowserTabPanel = shadow((context: EditorContext) => {
 	useCss(themeCss, aiSearchCss, styleCss)
 
+	const onError = (error: unknown) => {
+		const message = error instanceof Error ? error.message : String(error)
+		void context.toasts.show(message, "danger")
+	}
+
 	const cargo = context.controllers.cargo
-	const mediaDrag = useOnce(() => new MediaDrag(cargo.editorLibrary, cargo.projectLibrary))
+	const mediaDrag = useOnce(() => new MediaDrag(cargo.editorLibrary, cargo.projectLibrary, onError))
 	const projectFolder = () => cargo.projectLibrary.trail.signal().at(-1) ?? cargo.projectLibrary.config.root
 	const projectDrop = mediaDrag.target(cargo.projectLibrary, projectFolder, cargo.editorLibrary)
 	const aiSearch = useOnce(() => new MediaSearch([cargo.projectLibrary, cargo.editorLibrary]))
@@ -68,10 +73,9 @@ export const BrowserTabPanel = shadow((context: EditorContext) => {
 		const {specimen: {mime, label}} = item
 		const media = await cargo.loadMedia({hash, mime, label})
 
-		// TODO: should be toast instead
 		const added = context.session.appendItem(omni => makeItem(omni, format, media))
 		if (!added)
-			alert("This structure's rules do not allow that media type.")
+			void context.toasts.show("This structure's rules do not allow that media type.", "warning")
 	}
 
 	const removeMedia = async(event: Event, item: MediaItem, library: MediaLibrary) => {
@@ -123,6 +127,7 @@ export const BrowserTabPanel = shadow((context: EditorContext) => {
 			drag: mediaDrag,
 			onAdd: addMedia,
 			onRemove: (event, item) => removeMedia(event, item, cargo.projectLibrary),
+			onError,
 		})
 		setupMediaGroup({
 			group: `${MEDIA_GROUP}-all`,
@@ -130,6 +135,7 @@ export const BrowserTabPanel = shadow((context: EditorContext) => {
 			drag: mediaDrag,
 			onAdd: addMedia,
 			onRemove: (event, item) => removeMedia(event, item, cargo.editorLibrary),
+			onError,
 		})
 	})
 
@@ -169,9 +175,8 @@ export const BrowserTabPanel = shadow((context: EditorContext) => {
 			}
 			return text
 		})
-		// TODO: should be toast instead
 		if (!text) {
-			alert("This structure's rules do not allow text items.")
+			void context.toasts.show("This structure's rules do not allow text items.", "warning")
 			return
 		}
 		const start = context.session.index.getItemLaneStart(text.id, context.session.$viewedItemId())
@@ -214,7 +219,7 @@ export const BrowserTabPanel = shadow((context: EditorContext) => {
 				<sl-tooltip class="media-tooltip" content="New folder">
 					<button class="new-folder" type="button" aria-label="New folder" @click=${() => {
 						const folder = library.trail.signal().at(-1) ?? library.config.root
-						void library.addFolder(folder).catch(error => alert(error instanceof Error ? error.message : String(error)))
+						void library.addFolder(folder).catch(onError)
 					}}><sl-icon name="folder-plus"></sl-icon></button>
 				</sl-tooltip>
 			</div>
@@ -282,7 +287,10 @@ export const BrowserTabPanel = shadow((context: EditorContext) => {
 						title=${transition.label}
 						@dragstart=${(event: DragEvent) => dragTransition(event, transition)}
 						@dragend=${context.session.canvas.dragDrop.end}
-						@click=${() => context.session.applyTransitionToSelection(transition.name, duration())}>
+						@click=${() => {
+							if (!context.session.applyTransitionToSelection(transition.name, duration()))
+								void context.toasts.show("Select a transition or a clip next to another clip in a sequence.", "warning")
+						}}>
 						<div class="transition-preview" aria-hidden="true"></div>
 						<div class="transition-name">${transition.label}</div>
 						<div class="transition-meta">${duration()} ms</div>

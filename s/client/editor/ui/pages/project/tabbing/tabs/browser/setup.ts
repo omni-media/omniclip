@@ -10,20 +10,21 @@ type SetupMediaGroupOptions = {
 	group: string
 	library: MediaLibrary
 	drag: MediaDrag
-	onAdd: (event: Event, item: MediaItem) => void
-	onRemove: (event: Event, item: MediaItem) => void
+	onAdd: (event: Event, item: MediaItem) => Promise<void>
+	onRemove: (event: Event, item: MediaItem) => Promise<void>
+	onError: (error: unknown) => void
 }
 
-export function setupMediaGroup({group, library, drag, onAdd, onRemove}: SetupMediaGroupOptions) {
-	library.config.renderLabel = item => item.isKind("folder") ? FolderLabel(library, item) : item.specimen.label
+export function setupMediaGroup({group, library, drag, onAdd, onRemove, onError}: SetupMediaGroupOptions) {
+	library.config.renderLabel = item => item.isKind("folder") ? FolderLabel(library, item, onError) : item.specimen.label
 	library.config.renderPreview = item => item.isKind("folder")
-		? FolderPreview(library, item, drag, event => onRemove(event, item))
+		? FolderPreview(library, item, drag, event => { void onRemove(event, item).catch(onError) })
 		: MediaItemPreview({
 			item,
 			library,
 			drag,
-			onAdd: event => onAdd(event, item),
-			onRemove: event => onRemove(event, item),
+			onAdd: event => { void onAdd(event, item).catch(onError) },
+			onRemove: event => { void onRemove(event, item).catch(onError) },
 		})
 
 	return brain.setGroup(group, library)

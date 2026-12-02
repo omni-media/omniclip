@@ -5,7 +5,7 @@ import {shadow, useCss, useRendered, useShadow, useSignal} from "@e280/sly"
 
 import {type MediaItem} from "./media-item-preview/view.js"
 
-export const FolderLabel = shadow((library: MediaLibrary, item: MediaItem) => {
+export const FolderLabel = shadow((library: MediaLibrary, item: MediaItem, onError: (error: unknown) => void) => {
 	useCss(css`
 		:host {
 			display: block;
@@ -61,8 +61,7 @@ export const FolderLabel = shadow((library: MediaLibrary, item: MediaItem) => {
 		editing(false)
 		if (name && name !== item.specimen.label)
 			void library.rename(item, name)
-				.catch(error => alert(error instanceof Error ? error.message : String(error)))
-			// TODO: should be toast not alert
+				.catch(onError)
 	}
 
 	return editing() ? html`

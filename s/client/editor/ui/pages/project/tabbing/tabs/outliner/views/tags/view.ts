@@ -22,7 +22,9 @@ export const TagsPanel = shadow((context: EditorContext) => {
 	const draft = useSignal("")
 	const color = useSignal("")
 	const query = useSignal("")
-	const error = useSignal("")
+	const error = (message: string) => {
+		if (message) void context.toasts.show(message, "danger")
+	}
 	const {outliner} = context.strata
 	const tags = outliner.state.tags
 	const term = query().trim().toLowerCase()
@@ -32,6 +34,7 @@ export const TagsPanel = shadow((context: EditorContext) => {
 		const name = label.trim().toLowerCase()
 		return tags.some(tag => tag.id !== except && tag.label.toLowerCase() === name)
 	}
+	const duplicateDraft = !!draft().trim() && duplicate(draft())
 
 	const create = (event: Event) => {
 		outliner.mutate(state => state.tags.push({
@@ -70,8 +73,6 @@ export const TagsPanel = shadow((context: EditorContext) => {
 		draft((event.currentTarget as HTMLElementTagNameMap["wa-input"]).value ?? "")
 	}
 
-	// TODO: should use toast for errors
-
 	return html`
 		<div class="panel">
 			<div class="toolbar">
@@ -90,7 +91,8 @@ export const TagsPanel = shadow((context: EditorContext) => {
 						</wa-input>
 						${renderColorEditor(color(), "Tag color", color)}
 					</div>
-					<wa-button class="save" size="small" ?disabled=${!draft().trim() || duplicate(draft())} @click=${create}>
+					${duplicateDraft ? html`<p class="error" role="alert">A tag with this name already exists.</p>` : null}
+					<wa-button class="save" size="small" ?disabled=${!draft().trim() || duplicateDraft} @click=${create}>
 						Create tag
 					</wa-button>
 				</div>
@@ -105,7 +107,6 @@ export const TagsPanel = shadow((context: EditorContext) => {
 			${!filteredTags.length ? html`<p class="empty">
 				${tags.length ? "No matching tags." : "Create a tag, then assign it to clips or structures in the inspector."}
 			</p>` : ""}
-			${error() ? html`<p class="error" role="alert">${error()}</p>` : ""}
 		</div>
 	`
 })
