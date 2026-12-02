@@ -80,6 +80,11 @@ export const mediaToolkit = (context: EditorContext, reasoningEffort: ReasoningE
 				modelContent: [{type: "text", text: `Cloud model analysis of the source ${kind}:\n${analysis}`}],
 			})
 		},
+		renderText: {
+			running: () => activity("Inspecting media", "running"),
+			complete: ({result}: {result?: {analysis: string}}) =>
+				resultActivity(result, "Media inspected", "Media inspection failed"),
+		},
 	},
 	probe_media: {
 		type: "frontend",
