@@ -1,6 +1,6 @@
 
 import {signal} from "@e280/strata"
-import {VideoPlayer} from "@omnimedia/omnitool"
+import {VideoPlayer, type TimelineFile} from "@omnimedia/omnitool"
 
 const playbackRates = [1, 2, 4]
 
@@ -9,6 +9,14 @@ export class Playback {
 	$rate = signal(1)
 
 	constructor(private player: VideoPlayer) {}
+
+	update(timeline: TimelineFile) {
+		return this.player.update(timeline)
+	}
+
+	setMuted(muted: boolean) {
+		this.player.setMuted(muted)
+	}
 
 	pause() {
 		this.player.pause()

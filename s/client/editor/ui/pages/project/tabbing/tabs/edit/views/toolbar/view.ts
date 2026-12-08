@@ -4,6 +4,8 @@ import {shadow, useCss} from "@e280/sly"
 
 import styleCss from "./style.css.js"
 import {toolOptions} from "./tools.js"
+import {AiVoiceover} from "./voiceover/ai/view.js"
+import {VoiceRecorder} from "./voiceover/recorder/view.js"
 import {formatTime} from "../../../../utils/format-time.js"
 import themeCss from "../../../../../../../../theme.css.js"
 import binSvg from "../../../../../../../icons/gravity-ui/bin.svg.js"
@@ -135,6 +137,10 @@ export const Toolbar = shadow((context: EditorContext) => {
 					>
 						${scissorsSvg}
 					</button>
+				</div>
+				<div class="button-group">
+					${VoiceRecorder(context)}
+					${AiVoiceover(context)}
 				</div>
 			</div>
 

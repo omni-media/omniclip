@@ -40,7 +40,7 @@ export class EditorContext {
 		this.#stopEditSync = this.strata.edit.lens(s => s).on(microbounce(async state => {
 			this.strata.syncOutliner()
 			this.assistant.bumpRevision()
-			await this.controllers.player.update(state.timeline)
+			await this.session.playback.update(state.timeline)
 			this.session.stage.refresh()
 		}))
 

@@ -3,7 +3,7 @@ import type {UploadedPart} from "@omnimedia/omniso/api"
 
 import {onAbort} from "./abort.js"
 import type {MediaSplitter} from "./splitter.js"
-import {mediaAnalysisClient} from "../../../../api.js"
+import {mediaAnalysisClient} from "../../../../api/api.js"
 
 export class MediaContext {
 	#uploaded = 0

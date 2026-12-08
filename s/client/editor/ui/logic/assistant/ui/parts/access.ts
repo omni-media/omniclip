@@ -1,34 +1,21 @@
 
-import {useEffect, useState} from "react"
+import {ev} from "@e280/stz"
 import {useStore} from "better-auth/react"
-import {attemptAsync, ev} from "@e280/stz"
+import {useEffect, useSyncExternalStore} from "react"
 import type {AssistantRuntime} from "@assistant-ui/react"
-import type {BillingStatus} from "@omnimedia/omniso/billing"
 
-import {authClient, billingClient} from "../../../api.js"
+import {authClient} from "../../../api/api.js"
+import {cloudStore} from "../../../api/store.js"
 
 export function useCloudAccess(runtime: AssistantRuntime) {
 	const auth = useStore(authClient.useSession)
 	const signedIn = !!auth.data
-	const [balance, setBalance] = useState<BillingStatus | null>(null)
-	const [billingError, setBillingError] = useState(false)
+	const {balance, error: billingError} = useSyncExternalStore(cloudStore.state.on, cloudStore.state.get)
 
 	useEffect(() => {
-		let disposed = false
-		setBalance(null)
-		setBillingError(false)
+		if (!signedIn) return
 
-		if (!signedIn)
-			return
-
-		const refresh = async() => {
-			const result = await attemptAsync(() => billingClient.status())
-			if (disposed)
-				return
-			setBillingError(!result.ok)
-			if (result.ok)
-				setBalance(result.value)
-		}
+		const refresh = cloudStore.refreshBalance
 		void refresh()
 		let running = runtime.thread.getState().isRunning
 		const unsubscribe = runtime.thread.subscribe(() => {
@@ -39,7 +26,6 @@ export function useCloudAccess(runtime: AssistantRuntime) {
 		})
 		const unlisten = ev<"focus">(window, {focus: refresh})
 		return () => {
-			disposed = true
 			unsubscribe()
 			unlisten()
 		}

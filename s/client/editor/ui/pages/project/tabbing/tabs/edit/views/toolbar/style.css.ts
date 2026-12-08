@@ -13,6 +13,15 @@ export default css`@layer view {
 	padding: 0.35em 0.75em;
 }
 
+.toolbar-section.left,
+.toolbar-section.right {
+	flex: 1;
+}
+
+.toolbar-section.right {
+	justify-content: flex-end;
+}
+
 .toolbar > * {
 	pointer-events: auto;
 }

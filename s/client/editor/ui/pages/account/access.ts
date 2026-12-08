@@ -1,30 +1,16 @@
 
-import {attemptAsync, ev} from "@e280/stz"
+import {ev} from "@e280/stz"
 import type {BillingApi} from "@omnimedia/omniso/api"
 import {useEffect, useMount, useSignal} from "@e280/sly"
-import type {BillingStatus} from "@omnimedia/omniso/billing"
 
-import {$auth, billingClient} from "../../logic/api.js"
+import {cloudStore} from "../../logic/api/store.js"
+import {$auth, billingClient} from "../../logic/api/api.js"
 
 export type Pricing = Awaited<ReturnType<BillingApi["pricing"]>>
 
 export function useCloudAccess() {
 	const pricing = useSignal<Pricing | null>(null)
-	const balance = useSignal<BillingStatus | null>(null)
-	const billingError = useSignal(false)
-
-	const refresh = async() => {
-		const userId = $auth().data?.user.id
-		if (!userId) {
-			balance(null)
-			billingError(false)
-			return
-		}
-		const result = await attemptAsync(() => billingClient.status())
-		if ($auth().data?.user.id !== userId) return
-		billingError(!result.ok)
-		if (result.ok) balance(result.value)
-	}
+	const refresh = cloudStore.refreshBalance
 
 	useEffect(() => {void refresh()})
 	useEffect(() => {
@@ -39,7 +25,7 @@ export function useCloudAccess() {
 	return {
 		auth,
 		signedIn: !!auth.data,
-		billing: {status: balance(), prices: pricing(), error: billingError()},
+		billing: {status: cloudStore.state().balance, prices: pricing(), error: cloudStore.state().error},
 	}
 }
 

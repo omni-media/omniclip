@@ -1,7 +1,7 @@
 
 import type {AudioAnalyzeRequest, AudioAnalysis} from '@omnimedia/omniso/mcp/protocol'
 
-import {mediaAnalysisClient} from '../editor/ui/logic/api.js'
+import {mediaAnalysisClient} from '../editor/ui/logic/api/api.js'
 import type {EditorContext} from '../editor/context/context.js'
 import {MediaContext} from '../editor/ui/logic/assistant/ui/toolkit/video/context.js'
 import {MediaSplitter} from '../editor/ui/logic/assistant/ui/toolkit/video/splitter.js'

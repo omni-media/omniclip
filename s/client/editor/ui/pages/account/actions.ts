@@ -3,7 +3,7 @@ import {useSignal} from "@e280/sly"
 import {attemptAsync} from "@e280/stz"
 import {billing} from "@omnimedia/omniso/billing"
 
-import {authClient, billingClient} from "../../logic/api.js"
+import {authClient, billingClient} from "../../logic/api/api.js"
 
 export type BillingAction = "subscribe" | "manage" | "credits"
 

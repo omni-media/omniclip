@@ -10,7 +10,7 @@ import {
 import {useChatRuntime} from '@assistant-ui/ai-sdk'
 import {lastAssistantMessageIsCompleteWithToolCalls} from 'ai'
 
-import {createChatTransport} from '../../../api.js'
+import {createChatTransport} from '../../../api/api.js'
 import {createAssistantToolkit} from '../toolkit/toolkit.js'
 import type {EditorContext} from '../../../../../context/context.js'
 import {createLocalHistoryAdapter, createThreadListAdapter} from './persistence.js'

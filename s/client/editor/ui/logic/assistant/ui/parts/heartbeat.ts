@@ -1,5 +1,5 @@
 import {useEffect} from "react"
-import {cleanupClient} from "../../../api.js"
+import {cleanupClient} from "../../../api/api.js"
 
 const heartbeatInterval = 60_000
 

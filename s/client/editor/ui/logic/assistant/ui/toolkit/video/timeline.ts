@@ -2,7 +2,7 @@
 import {MediaContext} from './context.js'
 import {MediaSplitter} from './splitter.js'
 import {ReasoningEffort} from '../../parts/runtime.js'
-import {mediaAnalysisClient} from '../../../../api.js'
+import {mediaAnalysisClient} from '../../../../api/api.js'
 import {TimelineAnalysis, TimelineSource} from './types.js'
 import type {EditorContext} from '../../../../../../context/context.js'
 
