@@ -8,6 +8,7 @@ export async function generateSpeech(text: string, voice: string, rate: number) 
 		if (response.status === 401) throw new Error("Sign in to generate a voiceover.")
 		throw new Error(await response.text() || "Could not generate voiceover.")
 	}
-	return response.blob()
+	try { return await response.blob() }
+	catch { throw new Error("Voice was generated, but the audio could not be downloaded. Credits were used.") }
 }
 
