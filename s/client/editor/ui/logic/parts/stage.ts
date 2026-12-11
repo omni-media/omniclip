@@ -109,7 +109,11 @@ export class Stage {
 				this.#deactivate()
 		})
 
-		this.compositor.pixi.stage.on("pointerdown", () => this.#ticker.start())
+		this.compositor.pixi.stage.on("pointerdown", () => {
+			if (this.kimura.isDragging && this.session.playback.$isPlaying())
+				this.session.playback.pause()
+			this.#ticker.start()
+		})
 
 		for (const evt of ['pointerup', 'pointerupoutside'] as const)
 			this.compositor.pixi.stage.on(evt, () => this.#commitActiveTransform())

@@ -79,7 +79,8 @@ export class OmniSession {
 			if (!this.#index().getItemMaybe(this.$viewedItemId()))
 				this.$viewedItemId(this.timeline.state.rootId)
 			this.#updateMinZoom()
-			this.$playhead(ms(Math.min(this.$playhead(), this.viewedDuration())))
+			if (this.$playhead() > this.viewedDuration())
+				this.$playhead(ms(this.viewedDuration()))
 		}))
 
 		const $activePlayhead = derived(() =>
@@ -88,7 +89,7 @@ export class OmniSession {
 				: this.$ghostPlayhead() ?? this.$playhead()
 		)
 		afterEffect($activePlayhead, time => {
-			if (!this.playback.$isPlaying())
+			if (!this.playback.$isPlaying() && !this.stage.kimura.isDragging)
 				this.playback.seek(time)
 		})
 	}
@@ -356,7 +357,8 @@ export class OmniSession {
 	}
 
 	setGhostPlayhead(time: Ms | null) {
-		this.$ghostPlayhead(time)
+		if (!this.stage.kimura.isDragging)
+			this.$ghostPlayhead(time)
 	}
 
 	clearGhostPlayhead() {
