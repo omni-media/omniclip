@@ -5,6 +5,7 @@ import {shadowElement, useCss, useName, useOnce} from "@e280/sly"
 import styleCss from "./style.css.js"
 import themeCss from "../../theme.css.js"
 import type {AppRouter} from "../pages/router.js"
+import {cleanupStaleExports} from "../logic/modals/export/progress/cleanup.js"
 
 import "@awesome.me/webawesome/dist/components/dialog/dialog.js"
 import "@awesome.me/webawesome/dist/components/button/button.js"
@@ -14,6 +15,7 @@ export const EditorApp = (router: AppRouter) => shadowElement(() => {
 	useCss(themeCss, styleCss)
 
 	const drawer = useOnce(() => new DrawerControl())
+	useOnce(() => { void cleanupStaleExports().catch(console.error) })
 
 	function renderLink(label: string, href: string, active: boolean) {
 		const className = active ? "active" : ""

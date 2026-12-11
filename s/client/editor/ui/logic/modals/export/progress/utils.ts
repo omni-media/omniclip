@@ -1,5 +1,7 @@
 
+import {exportPrefix} from "./cleanup.js"
 import {ExportResult} from "../constants.js"
+
 import {ExportConfig} from "@omnimedia/omnitool"
 
 export const toOmnitoolExportConfig = (
@@ -49,7 +51,7 @@ export function createFileSaver(filename: string) {
 				return window.showSaveFilePicker({suggestedName: filename})
 
 			const root = await navigator.storage.getDirectory()
-			const name = `omniclip-export-${crypto.randomUUID()}`
+			const name = `${exportPrefix}${crypto.randomUUID()}`
 			const handle = await root.getFileHandle(name, {create: true})
 			temporary = {root, name, handle}
 			return handle
