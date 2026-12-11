@@ -125,7 +125,9 @@ export class Stage {
 		const item = this.session.index.getItem<StageItem>(id)
 		const spatial = this.session.index.getItemMaybe<Item.Spatial>(item.spatialId)
 
-		this.compositor.pixi.stage.addChild(this.kimura)
+		const stage = this.compositor.pixi.stage
+		this.kimura.removeFromParent()
+		stage.addChildAt(this.kimura, stage.getChildIndex(object) + 1)
 		this.kimura.group = [object]
 		this.kimura.crop = spatial?.crop ?? [0, 0, 0, 0]
 
