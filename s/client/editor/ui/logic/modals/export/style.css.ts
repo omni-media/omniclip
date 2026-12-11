@@ -132,7 +132,14 @@ export default css`
 		transition: width 0.1s linear;
 	}
 
-	.export-progress-close {
-		justify-self: end;
+	.export-progress-actions {
+		display: flex;
+		justify-content: flex-end;
+		align-items: center;
+		gap: 1em;
+	}
+
+	.export-progress-download {
+		color: #69a7ff;
 	}
 `

@@ -89,8 +89,10 @@ export class Stage {
 
 	#wireSelection() {
 		this.session.$selectedItem.on(id => {
-			if (!id)
+			if (!id) {
+				this.#deactivate()
 				return
+			}
 
 			const object = this.compositor.getActiveObject(id)
 			if (object)

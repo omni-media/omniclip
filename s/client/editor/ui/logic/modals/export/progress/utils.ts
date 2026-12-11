@@ -25,3 +25,48 @@ export function copyFrame(src: HTMLCanvasElement, dst: HTMLCanvasElement) {
 	if (dst.height !== src.height) dst.height = src.height
 	dst.getContext("2d")?.drawImage(src, 0, 0)
 }
+
+export function createFileSaver(filename: string) {
+	let temporary: {root: FileSystemDirectoryHandle, name: string, handle: FileSystemFileHandle} | undefined
+	let downloadUrl: string | undefined
+	let downloaded = false
+
+	const cleanup = () => {
+		if (downloadUrl) {
+			URL.revokeObjectURL(downloadUrl)
+			downloadUrl = undefined
+		}
+		if (temporary) {
+			const {root, name} = temporary
+			temporary = undefined
+			void root.removeEntry(name).catch(console.error)
+		}
+	}
+
+	return {
+		async open() {
+			if (typeof window.showSaveFilePicker === "function")
+				return window.showSaveFilePicker({suggestedName: filename})
+
+			const root = await navigator.storage.getDirectory()
+			const name = `omniclip-export-${crypto.randomUUID()}`
+			const handle = await root.getFileHandle(name, {create: true})
+			temporary = {root, name, handle}
+			return handle
+		},
+		async download() {
+			if (!temporary) return
+			downloadUrl = URL.createObjectURL(await temporary.handle.getFile())
+			return {url: downloadUrl, filename}
+		},
+		onDownload() {
+			if (!downloaded) window.addEventListener("pagehide", cleanup, {once: true})
+			downloaded = true
+		},
+		cleanup,
+		dispose() {
+			if (!downloaded) cleanup()
+		},
+	}
+}
+

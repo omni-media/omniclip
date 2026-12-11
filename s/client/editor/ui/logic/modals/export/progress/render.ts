@@ -6,12 +6,14 @@ export type ExportProgress = {
 	phase: "rendering" | "saving" | "complete" | "error"
 	render?: RenderProgress
 	error?: string
+	download?: {url: string, filename: string}
 }
 
 export function renderExportProgress(
 	progress: ExportProgress,
 	canvas: HTMLCanvasElement,
 	onClose: () => void,
+	onDownload: () => void,
 ) {
 	const complete = progress.phase === "complete"
 	const error = progress.phase === "error"
@@ -36,20 +38,27 @@ export function renderExportProgress(
 				<span>${label}</span>
 			</div>
 			${complete || error
-				? html`<p>${error ? progress.error : "Your video is ready."}</p>`
+				? html`<p>${error ? progress.error : progress.download ? "Download your video." : "Your video is ready."}</p>`
 				: html`
 					<div class="export-progress-track">
 						<div class="export-progress-fill" style="width: ${progress.phase === 'saving' ? 100 : percent}%"></div>
 					</div>
 				`}
-			<wa-button
-				class="export-progress-close"
-				variant="neutral"
-				?disabled=${!complete && !error}
-				@click=${onClose}
-			>
-				${complete || error ? "Close" : "Exporting…"}
-			</wa-button>
+			<div class="export-progress-actions">
+				${progress.download ? html`
+					<a class="export-progress-download" href=${progress.download.url} download=${progress.download.filename} @click=${onDownload}>
+						Download video
+					</a>
+				` : null}
+				<wa-button
+					class="export-progress-close"
+					variant="neutral"
+					?disabled=${!complete && !error}
+					@click=${onClose}
+				>
+					${complete || error ? "Close" : "Exporting…"}
+				</wa-button>
+			</div>
 		</div>
 	`
 }
