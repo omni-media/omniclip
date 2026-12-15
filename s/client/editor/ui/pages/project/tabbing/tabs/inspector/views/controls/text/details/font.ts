@@ -1,50 +1,23 @@
 import {html} from "lit"
 
 import type {TextDetailsProps} from "../view.js"
+import {choiceField, numberField} from "./fields.js"
 
-export const renderFontDetails = ({style, options, update}: TextDetailsProps) => html`
-	<wa-details summary="Font" icon-placement="start">
-		<div class="cnt">
-			<label>Size</label>
-			<input
-				type="number"
-				min="1"
-				max="9999"
-				value=${style.fontSize}
-				@input=${(e: any) => update({fontSize: Number(e.target.value)})}
-			>
-			<label>Family</label>
-			<input
-				type="text"
-				value=${style.fontFamily}
-				@input=${(e: any) => update({fontFamily: e.target.value})}
-			>
-			<label>Style</label>
-			<select
-				@change=${(e: any) => update({fontStyle: e.target.value})}
-			>
-				${options.fontStyle.map(v => html`
-					<option ?selected=${style.fontStyle === v}>${v}</option>
-				`)}
-			</select>
-
-			<label>Variant</label>
-			<select
-				@change=${(e: any) => update({fontVariant: e.target.value})}
-			>
-				${options.fontVariant.map(v => html`
-					<option ?selected=${style?.fontVariant === v}>${v}</option>
-				`)}
-			</select>
-
-			<label>Weight</label>
-			<select
-				@change=${(e: any) => update({fontWeight: e.target.value})}
-			>
-				${options.fontWeight.map(v => html`
-					<option ?selected=${style?.fontWeight === v}>${v}</option>
-				`)}
-			</select>
-		</div>
-	</wa-details>
-`
+export const renderFontDetails = ({style, options, update}: TextDetailsProps) => {
+	return html`
+		<wa-details icon-placement="start">
+			<span slot="summary"><wa-icon name="font"></wa-icon>Font</span>
+			<div class="text-fields">
+				<label>
+					Family
+					<input type="text" .value=${String(style.fontFamily)}
+						@input=${(e: Event) => update({fontFamily: (e.currentTarget as HTMLInputElement).value})}>
+				</label>
+				${numberField("Size", style.fontSize, fontSize => update({fontSize}), {min: 1, max: 9999})}
+				${choiceField("Weight", style.fontWeight, options.fontWeight, fontWeight => update({fontWeight}))}
+				${choiceField("Style", style.fontStyle, options.fontStyle, fontStyle => update({fontStyle}))}
+				${choiceField("Variant", style.fontVariant, options.fontVariant, fontVariant => update({fontVariant}))}
+			</div>
+		</wa-details>
+	`
+}

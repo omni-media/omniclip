@@ -1,4 +1,7 @@
 
+import themeCss from "../../../../../../../../../theme.css.js"
+import sliderCss from "../../../../../../../../css/slider.css.js"
+
 import {html} from "lit"
 import {deep} from "@e280/stz"
 import {shadow, useCss, useSignal} from "@e280/sly"
@@ -13,6 +16,7 @@ import {renderFilterAdjustments} from "./renderers/adjustments.js"
 import {EditorContext} from "../../../../../../../../../context/context.js"
 import {add, remove, update} from "../../../../../../../../logic/parts/mutate.js"
 
+import "@awesome.me/webawesome/dist/components/details/details.js"
 import "@awesome.me/webawesome/dist/components/input/input.js"
 import "@awesome.me/webawesome/dist/components/button/button.js"
 import "@awesome.me/webawesome/dist/components/option/option.js"
@@ -23,7 +27,7 @@ import "@awesome.me/webawesome/dist/components/color-picker/color-picker.js"
 import "@awesome.me/webawesome/dist/components/number-input/number-input.js"
 
 export const FiltersControls = shadow((context: EditorContext, item: FilterableItem) => {
-	useCss(controlsStyles, styleCss)
+	useCss(themeCss, controlsStyles, sliderCss, styleCss)
 
 	const index = context.session.index
 
@@ -77,7 +81,7 @@ export const FiltersControls = shadow((context: EditorContext, item: FilterableI
 	const removeFilter = async (filterId: Id) => {
 		const remaining = attachedFilters.filter(f => f.id !== filterId)
 
-		await context.strata.timeline.mutate(state => {
+		context.strata.timeline.mutate(state => {
 			update(state, item.id, {
 				filterIds: (item.filterIds ?? []).filter(id => id !== filterId)
 			})
@@ -95,28 +99,24 @@ export const FiltersControls = shadow((context: EditorContext, item: FilterableI
 	}
 
 	return html`
-		<div class="effects-panel">
-			<div class="controls-group section">
-				<h4 class="heading">Filters</h4>
-				${renderFilterToolbar(addFilter)}
-
-				${renderFilterList({
-					filters: attachedFilters,
-					selectedFilter,
-					selectFilter,
-					removeFilter,
-					setEnabled
-				})}
-			</div>
-
-			<div class="controls-group section">
-				<div class="section-label">Adjustments</div>
-
-				${renderFilterAdjustments({
-					filter: selectedFilter,
-					setFilterParams
-				})}
-			</div>
+		<div class="visual-properties">
+			<wa-details open icon-placement="start">
+				<span slot="summary"><wa-icon name="sliders"></wa-icon>Filters</span>
+				<div class="filter-section">
+					${renderFilterToolbar(addFilter)}
+					${selectedFilter ? html`
+						${renderFilterList({
+							filters: attachedFilters,
+							selectedFilter,
+							selectFilter,
+							removeFilter,
+							setEnabled
+						})}
+						<div class="section-label">Adjustments</div>
+						${renderFilterAdjustments({filter: selectedFilter, setFilterParams})}
+					` : null}
+				</div>
+			</wa-details>
 		</div>
 	`
 })

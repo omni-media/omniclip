@@ -1,15 +1,17 @@
+
 import {html} from "lit"
 import {shadow, useCss} from "@e280/sly"
 import {Item} from "@omnimedia/omnitool"
 
 import styleCss from "./style.css.js"
 import {controlsStyles} from "../styles.css.js"
+import themeCss from "../../../../../../../../../theme.css.js"
 import {EditorContext} from "../../../../../../../../../context/context.js"
 
 import "@awesome.me/webawesome/dist/components/number-input/number-input.js"
 
 export const CropControls = shadow((context: EditorContext, item: Item.Any) => {
-	useCss(controlsStyles, styleCss)
+	useCss(themeCss, controlsStyles, styleCss)
 
 	const itemsMap = new Map(context.strata.timeline.state.items.map(i => [i.id, i]))
 
@@ -39,12 +41,11 @@ export const CropControls = shadow((context: EditorContext, item: Item.Any) => {
 
 	return html`
 		<div class="crop-controls">
-			<div class="grid">
-				${cropInput("top", top)}
-				${cropInput("left", left)}
-				${cropInput("right", right)}
-				${cropInput("bottom", bottom)}
-			</div>
+			${cropInput("top", top)}
+			${cropInput("bottom", bottom)}
+			${cropInput("left", left)}
+			${cropInput("right", right)}
 		</div>
 	`
 })
+

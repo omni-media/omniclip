@@ -29,9 +29,10 @@ export const createPropertyRenderer = (
 
 		switch (config.type) {
 			case 'number':
-				return paramRow(label, html`
-					<div class="range-row">
+				return html`
+					<div class="filled-slider">
 						<wa-slider
+							aria-label=${label}
 							size="small"
 							min=${config.min}
 							max=${config.max}
@@ -39,9 +40,9 @@ export const createPropertyRenderer = (
 							.value=${Number(val)}
 							@input=${(e: Event) => set(Number(valueOf(e)))}
 						></wa-slider>
-
+						<span>${label}</span>
 						<wa-number-input
-							class="number-input"
+							aria-label=${label}
 							size="small"
 							without-steppers
 							min=${config.min}
@@ -51,7 +52,7 @@ export const createPropertyRenderer = (
 							@input=${(e: Event) => set(Number(valueOf(e)))}
 						></wa-number-input>
 					</div>
-				`)
+				`
 
 			case 'boolean':
 				return html`

@@ -7,6 +7,7 @@ import {shadow, useCss, useRef, useSignal} from "@e280/sly"
 import styleCss from "./style.css.js"
 import {renderRule} from "./renderers/rule.js"
 import {controlsStyles} from "../styles.css.js"
+import themeCss from "../../../../../../../../../theme.css.js"
 import {EditorContext} from "../../../../../../../../../context/context.js"
 import {assignRules} from "../../../../../../../../../context/parts/rules/ops.js"
 import {ruleConflictMessage} from "../../../../../../../../logic/utils/rule-conflict.js"
@@ -18,7 +19,7 @@ import "@awesome.me/webawesome/dist/components/dropdown/dropdown.js"
 import "@awesome.me/webawesome/dist/components/dropdown-item/dropdown-item.js"
 
 export const StructureControls = shadow((context: EditorContext, item: Item.Sequence | Item.Stack) => {
-	useCss(controlsStyles, styleCss)
+	useCss(themeCss, controlsStyles, styleCss)
 	const error = useSignal("")
 	const selectedId = useRef(item.id)
 	if (selectedId.current !== item.id) {

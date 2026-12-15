@@ -3,10 +3,21 @@ import {css} from "lit"
 
 export default css`
 
+.transform-enabled {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+
+	input {
+		margin: 0;
+	}
+}
+
 .transform-controls {
 	display: flex;
 	flex-direction: column;
-	gap: 0.8em;
+	margin-top: 6px;
+	gap: 8px;
 
 	&[data-disabled] {
 		opacity: 0.5;
@@ -18,7 +29,7 @@ export default css`
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: center;
-	gap: 0.35em 0.5em;
+	gap: 4px 6px;
 }
 
 .control-row > label {
@@ -35,7 +46,7 @@ label {
 
 .inputs {
 	display: flex;
-	gap: 0.5em;
+	gap: 5px;
 }
 
 .input-group {
@@ -53,6 +64,7 @@ label {
 }
 
 .transform-input {
+	min-width: 0;
 	flex: 1;
 }
 
@@ -78,6 +90,8 @@ label {
 }
 
 .transform-input::part(base) {
+	height: 26px;
+	padding-inline: 6px;
 	border: none;
 	background: transparent;
 }

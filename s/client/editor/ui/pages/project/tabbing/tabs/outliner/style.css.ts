@@ -7,6 +7,8 @@ wa-tab-group {
 	display: block;
 	min-height: 0;
 	overflow: auto;
+	scrollbar-width: thin;
+	scrollbar-color: #39393e transparent;
 	--indicator-color: transparent;
 	--track-width: 0;
 

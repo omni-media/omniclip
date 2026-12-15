@@ -19,6 +19,10 @@ export default css`@layer view {
 }
 
 .placeholder {
+	flex-direction: column;
+	gap: 8px;
+
+	wa-icon { font-size: 18px; color: #777; }
 	display: flex;
 	align-items: center;
 	justify-content: center;

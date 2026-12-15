@@ -7,6 +7,7 @@ import styleCss from "./style.css.js"
 import {renderTagRow} from "./renderers/row.js"
 import {renderColorEditor} from "./renderers/color.js"
 import themeCss from "../../../../../../../../theme.css.js"
+import {renderSearch, searchStyles} from "../../../search.js"
 import addSvg from "../../../../../../../icons/gravity-ui/add.svg.js"
 import {deleteTag} from "../../../../../../../logic/modals/tags/modal.js"
 import type {EditorContext} from "../../../../../../../../context/context.js"
@@ -17,7 +18,7 @@ import "@awesome.me/webawesome/dist/components/popover/popover.js"
 import "@awesome.me/webawesome/dist/components/color-picker/color-picker.js"
 
 export const TagsPanel = shadow((context: EditorContext) => {
-	useCss(themeCss, styleCss)
+	useCss(themeCss, searchStyles, styleCss)
 
 	const draft = useSignal("")
 	const color = useSignal("")
@@ -65,10 +66,6 @@ export const TagsPanel = shadow((context: EditorContext) => {
 		})
 	}
 
-	const search = (event: Event) => {
-		query((event.currentTarget as HTMLElementTagNameMap["wa-input"]).value ?? "")
-	}
-
 	const nameDraft = (event: Event) => {
 		draft((event.currentTarget as HTMLElementTagNameMap["wa-input"]).value ?? "")
 	}
@@ -76,9 +73,7 @@ export const TagsPanel = shadow((context: EditorContext) => {
 	return html`
 		<div class="panel">
 			<div class="toolbar">
-				<wa-input class="search" size="small" aria-label="Search tags" placeholder="Search tags..."
-					.value=${query()} @input=${search}>
-				</wa-input>
+				${renderSearch("Search tags", query(), query)}
 				<wa-button id="create-tag" size="small" appearance="plain" aria-label="Create tag" title="Create tag">
 					${addSvg}
 				</wa-button>
@@ -105,7 +100,7 @@ export const TagsPanel = shadow((context: EditorContext) => {
 				}))}
 			</div>
 			${!filteredTags.length ? html`<p class="empty">
-				${tags.length ? "No matching tags." : "Create a tag, then assign it to clips or structures in the inspector."}
+				${tags.length ? "No tags match your search." : "Create a tag here, then assign it in the inspector."}
 			</p>` : ""}
 		</div>
 	`

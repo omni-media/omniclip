@@ -4,72 +4,47 @@ export default css`
 .compositing-controls {
 	display: flex;
 	flex-direction: column;
-	gap: 0.8em;
+	gap: 6px;
 }
 
 .control-row {
 	display: flex;
 	align-items: center;
-	gap: 1em;
+	gap: 8px;
 }
 
 label {
 	flex-shrink: 0;
-	font-size: 0.9em;
+	font-size: var(--font-size-xs);
 	color: var(--inspector-muted);
 	text-align: right;
 }
 
-.inputs {
-	display: flex;
-	flex: 1;
-	align-items: center;
-	gap: 0.5em;
-	min-width: 0;
-}
-
-.input-group {
-	display: flex;
-	align-items: center;
-	background: var(--inspector-control);
-	border: 1px solid transparent;
-	border-radius: 7px;
-	overflow: hidden;
-	flex: 0 0 80px;
-}
-
-.input-group:focus-within {
-	border-color: var(--prime);
-}
-
-input[type="number"] {
-	width: 100%;
+.filled-slider input {
+	pointer-events: auto;
+	width: 4ch;
 	background: transparent;
 	border: none;
-	color: var(--inspector-text);
-	padding: 0.5em;
-	text-align: center;
-	-moz-appearance: textfield;
+	color: inherit;
+	font: inherit;
+	text-align: right;
+	appearance: textfield;
 }
 
-input[type="number"]::-webkit-outer-spin-button,
-input[type="number"]::-webkit-inner-spin-button {
-	-webkit-appearance: none;
+.filled-slider input::-webkit-inner-spin-button,
+.filled-slider input::-webkit-outer-spin-button {
+	appearance: none;
 	margin: 0;
 }
 
-.suffix {
-	padding: 0 0.6em;
-	color: var(--inspector-muted);
-	font-size: 0.8em;
+.blend-select::part(combobox) {
+	min-height: 28px;
+	height: 28px;
 }
 
 .blend-select {
+	min-width: 0;
 	flex: 1;
 }
 
-wa-slider {
-	flex: 1;
-	min-width: 0;
-}
 `

@@ -1,59 +1,23 @@
 import {html} from "lit"
-import {StrokeStyle} from "pixi.js"
+import type {StrokeStyle} from "pixi.js"
 
 import type {TextDetailsProps} from "../view.js"
+import {choiceField, colorField, numberField} from "./fields.js"
 
 export const renderStrokeDetails = ({style, update}: TextDetailsProps) => {
-	const stroke = style.stroke
-	const isStrokeStyle = stroke && typeof stroke === 'object' && 'width' in stroke
-	const current = isStrokeStyle
-		? stroke as StrokeStyle
-		: {color: '#ffffff', width: 1, join: 'miter', miterLimit: 10}
-
-	const updateStroke = (partial: Partial<StrokeStyle>) => {
-		const newStroke = {
-			...current,
-			...partial
-		} as StrokeStyle
-		update({stroke: newStroke})
-	}
+	const stroke: StrokeStyle = style.stroke && typeof style.stroke === "object" && "width" in style.stroke
+		? style.stroke as StrokeStyle
+		: {color: "#ffffff", width: 1}
+	const set = (partial: Partial<StrokeStyle>) => update({stroke: {...stroke, ...partial}})
 
 	return html`
-		<wa-details summary="Stroke" icon-placement="start">
-			<div class="cnt">
-				<label>Color</label>
-				<input
-					type="color"
-					value=${current.color ?? '#ffffff'}
-					@input=${(e: any) => updateStroke({color: e.target.value})}
-				>
-
-				<label>Width</label>
-				<input
-					type="number"
-					min="0"
-					step="0.5"
-					value=${current.width ?? 1}
-					@input=${(e: any) => updateStroke({width: Number(e.target.value)})}
-				>
-
-				<label>Join</label>
-				<select
-					@change=${(e: any) => updateStroke({join: e.target.value})}
-				>
-					${['miter', 'round', 'bevel'].map(v => html`
-						<option ?selected=${current.join === v}>${v}</option>
-					`)}
-				</select>
-
-				<label>Miter Limit</label>
-				<input
-					type="number"
-					min="0"
-					step="0.1"
-					value=${current.miterLimit ?? 10}
-					@input=${(e: any) => updateStroke({miterLimit: Number(e.target.value)})}
-				>
+		<wa-details icon-placement="start">
+			<span slot="summary"><wa-icon name="pen-nib"></wa-icon>Stroke</span>
+			<div class="text-fields">
+				${colorField(stroke.color ?? "#ffffff", color => set({color}))}
+				${numberField("Width", stroke.width ?? 1, width => set({width}), {min: 0, step: 0.5})}
+				${choiceField("Join", stroke.join ?? "miter", ["miter", "round", "bevel"] as const, join => set({join}))}
+				${numberField("Miter limit", stroke.miterLimit ?? 10, miterLimit => set({miterLimit}), {min: 0, step: 0.1})}
 			</div>
 		</wa-details>
 	`

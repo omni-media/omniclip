@@ -37,7 +37,7 @@ export const InspectorTab = shadow((context: EditorContext) => {
 			case Kind.Stack:
 				return StructureControls(context, selectedItem as Item.Sequence | Item.Stack)
 			default:
-				return html`<div class="placeholder">Select an item to inspect its properties.</div>`
+				return html`<div class="placeholder"><wa-icon name="sliders"></wa-icon>Select a clip to see its properties.</div>`
 		}
 	})()
 

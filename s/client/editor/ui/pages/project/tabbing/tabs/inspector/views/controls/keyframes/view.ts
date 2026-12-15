@@ -5,6 +5,7 @@ import {Item, ms, resolveTransformAnimation} from "@omnimedia/omnitool"
 
 import styleCss from './style.css.js'
 import {controlsStyles} from '../styles.css.js'
+import themeCss from "../../../../../../../../../theme.css.js"
 import type {Idx} from '../../../../../../../../logic/parts/index.js'
 import keyframesSvg from '../../../../../../../../icons/keyframes.svg.js'
 import {EditorContext} from '../../../../../../../../../context/context.js'
@@ -22,7 +23,7 @@ import '@awesome.me/webawesome/dist/components/details/details.js'
 import '@awesome.me/webawesome/dist/components/button/button.js'
 
 export const KeyframesControls = shadow((context: EditorContext, item: Item.Text | Idx.VideoItem | Item.Image) => {
-	useCss(controlsStyles, styleCss)
+	useCss(themeCss, controlsStyles, styleCss)
 
 	const index = context.session.index
 	const spatial = index.getItemMaybe<SpatialLike>(item.spatialId)
@@ -30,8 +31,9 @@ export const KeyframesControls = shadow((context: EditorContext, item: Item.Text
 		.map(id => index.getItemMaybe<Item.Animation>(id))
 		.find(animation => animation?.anims.transform)
 
-	if (!spatial?.enabled) return html`
-		<wa-details summary="KEYFRAMES" icon-placement="start" class="animations-panel">
+	if (!spatial || spatial.enabled === false) return html`
+		<wa-details icon-placement="start" class="animations-panel">
+			<span slot="summary">${keyframesSvg}Keyframes</span>
 			<div class="keyframes-hint">Enable transform to animate object properties.</div>
 		</wa-details>
 	`
@@ -73,7 +75,8 @@ export const KeyframesControls = shadow((context: EditorContext, item: Item.Text
 			: 'No keyframed properties'
 
 	return html`
-		<wa-details summary="KEYFRAMES" icon-placement="start" class="animations-panel">
+		<wa-details icon-placement="start" class="animations-panel">
+			<span slot="summary">${keyframesSvg}Keyframes</span>
 			<div class="keyframes-summary">
 				${keyframedPropertiesLabel(animatedCount)}
 			</div>

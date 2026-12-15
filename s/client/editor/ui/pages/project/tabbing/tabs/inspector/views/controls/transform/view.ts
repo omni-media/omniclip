@@ -5,6 +5,7 @@ import {Item, type Transform, resolveTransformAnimation, transform} from "@omnim
 
 import styleCss from './style.css.js'
 import {controlsStyles} from '../styles.css.js'
+import themeCss from "../../../../../../../../../theme.css.js"
 import type {Idx} from '../../../../../../../../logic/parts/index.js'
 import keyframesSvg from '../../../../../../../../icons/keyframes.svg.js'
 import {EditorContext} from '../../../../../../../../../context/context.js'
@@ -15,13 +16,14 @@ import "@awesome.me/webawesome/dist/components/icon/icon.js"
 import "@awesome.me/webawesome/dist/components/number-input/number-input.js"
 
 export const TransformControls = shadow((context: EditorContext, item: Item.Text | Idx.VideoItem | Item.Image) => {
-	useCss(controlsStyles, styleCss)
+	useCss(themeCss, controlsStyles, styleCss)
 
 	const session = context.session
 	const index = context.session.index
 	const spatial = index.getItemMaybe<SpatialLike>(item.spatialId)
 	const preserveAspectRatio = context.session.stage.$preserveAspectRatio
 
+	const enabled = !!spatial && spatial.enabled !== false
 	const animationItem = (item.animationIds ?? [])
 		.map(id => index.getItemMaybe<Item.Animation>(id))
 		.find(animation => animation?.anims.transform)
@@ -113,11 +115,11 @@ export const TransformControls = shadow((context: EditorContext, item: Item.Text
 	`
 
 	return html`
-		<div>
-			<input @change=${onEnableTransform} id="transform" type="checkbox" .checked=${!!spatial?.enabled} />
-			<label for="transform">Transform</label>
+		<div class="transform-enabled">
+			<input @change=${onEnableTransform} id="transform" type="checkbox" .checked=${enabled} />
+			<label for="transform">Enabled</label>
 		</div>
-		<div class="transform-controls" ?data-disabled=${!spatial?.enabled}>
+		<div class="transform-controls" ?data-disabled=${!enabled}>
 			<div class="control-row">
 				<label>Position</label>
 				<div class="inputs">

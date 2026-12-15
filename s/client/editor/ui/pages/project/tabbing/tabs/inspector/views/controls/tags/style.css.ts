@@ -2,9 +2,13 @@
 import {css} from "lit"
 
 export default css`
-.fields {
+[slot="summary"] > wa-icon {
+	transform: translateY(1px);
+}
+
+.tag-fields {
 	display: grid;
-	gap: 0.8em;
+	gap: 6px;
 }
 
 .assigned {
@@ -15,7 +19,7 @@ export default css`
 	margin: 0;
 	list-style: none;
 
-	&:empty {
+	&:not(:has(li)) {
 		display: none;
 	}
 }

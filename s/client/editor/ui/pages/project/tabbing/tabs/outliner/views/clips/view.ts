@@ -8,6 +8,7 @@ import styleCss from "./style.css.js"
 import {matchingItems} from "./search.js"
 import {renderItemRow} from "../../renderers/item-row.js"
 import themeCss from "../../../../../../../../theme.css.js"
+import {renderSearch, searchStyles} from "../../../search.js"
 import {Idx} from "../../../../../../../logic/parts/index.js"
 import {Rules} from "../../../../../../../../context/parts/rules/rules.js"
 import type {EditorContext} from "../../../../../../../../context/context.js"
@@ -16,7 +17,7 @@ import "@awesome.me/webawesome/dist/components/tree/tree.js"
 import "@awesome.me/webawesome/dist/components/tree-item/tree-item.js"
 
 export const ClipsView = shadow((context: EditorContext) => {
-	useCss(themeCss, styleCss)
+	useCss(themeCss, searchStyles, styleCss)
 
 	const searchTerm = useSignal("")
 	const collapsed = useSignal<ReadonlySet<Id>>(new Set())
@@ -55,6 +56,8 @@ export const ClipsView = shadow((context: EditorContext) => {
 			<wa-tree-item
 				data-id=${id}
 				?data-root=${isRoot}
+				?data-structure=${isStructure}
+				?data-active=${selectedItemId === id}
 				.selected=${selectedItemId === id}
 				.expanded=${!!term || !collapsed().has(id)}
 				@wa-expand=${(event: Event) => setExpanded(event, id, true)}
@@ -72,10 +75,6 @@ export const ClipsView = shadow((context: EditorContext) => {
 		`
 	}
 
-	const search = (event: Event) => {
-		searchTerm((event.currentTarget as HTMLInputElement).value)
-	}
-
 	const select = (event: CustomEvent<{selection: HTMLElement[]}>) => {
 		const id = event.detail.selection[0].dataset.id!
 		context.session.$selectedItem(id)
@@ -83,9 +82,7 @@ export const ClipsView = shadow((context: EditorContext) => {
 	}
 
 	return html`
-		<div class="search-bar">
-			<input type="text" placeholder="Search items..." .value=${searchTerm()} @input=${search}>
-		</div>
+		${renderSearch("Search items", searchTerm(), searchTerm)}
 
 		<div class="outliner-content">
 			${visible.has(timeline.rootId) ? html`
@@ -93,7 +90,7 @@ export const ClipsView = shadow((context: EditorContext) => {
 					${renderItem(timeline.rootId)}
 					${repeat(rootChildren, id => id, renderItem)}
 				</wa-tree>
-			` : html`<p class="placeholder">No matching items.</p>`}
+			` : html`<p class="placeholder">No clips or groups match your search.</p>`}
 		</div>
 	`
 })

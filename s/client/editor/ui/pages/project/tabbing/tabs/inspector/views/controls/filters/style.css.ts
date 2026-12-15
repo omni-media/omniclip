@@ -2,17 +2,10 @@
 import {css} from "lit"
 
 export default css`
-.effects-panel {
-	display: flex;
-	flex-direction: column;
-	gap: 0.75em;
-}
-
-.filter-toolbar {
+.filter-section {
 	display: grid;
-	grid-template-columns: 1fr auto;
-	gap: 0.65em;
-	align-items: end;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 8px;
 }
 
 .field {
@@ -58,7 +51,7 @@ export default css`
 	}
 
 	&[data-active] {
-		background: #202020;
+		background: var(--inspector-active);
 	}
 }
 
@@ -85,7 +78,7 @@ export default css`
 }
 
 .filter-name {
-	font-size: var(--font-size-s);
+	font-size: var(--font-size-xs);
 	font-weight: 600;
 }
 
@@ -177,7 +170,6 @@ input[type="text"] {
 	color: var(--inspector-text);
 }
 
-.range-row,
 .choice-row,
 .boolean-row,
 .color-row {
@@ -187,18 +179,6 @@ input[type="text"] {
 	min-width: 0;
 }
 
-.range-row {
-	& input[type="range"] {
-		flex: 1;
-	}
-}
-
-wa-slider {
-	flex: 1;
-	min-width: 0;
-}
-
-.number-input,
 .choice-select,
 .text-input {
 	flex: 1;
@@ -206,9 +186,29 @@ wa-slider {
 	width: 100%;
 }
 
-.number-input {
-	width: 5.75em;
-	text-align: right;
+.filled-slider {
+	& > span {
+		grid-column: 1;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	wa-number-input {
+		grid-area: 1 / 2;
+		z-index: 1;
+		width: 8em;
+	}
+
+	wa-number-input::part(base) {
+		height: 28px;
+		background: transparent;
+		border: none;
+	}
+
+	wa-number-input::part(input) {
+		text-align: right;
+	}
 }
 
 .nested-group {

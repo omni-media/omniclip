@@ -20,6 +20,7 @@ function renderIcon(kind: Kind) {
 		case Kind.Audio: return audioSvg
 		case Kind.Text: return textSvg
 		case Kind.Caption: return captionsSvg
+		case Kind.Gap: return html`<span class="gap-icon" aria-hidden="true"></span>`
 		case Kind.Image: return imageSvg
 		default: return html`?`
 	}
@@ -40,13 +41,14 @@ export function renderItemRow(props: {
 	onToggleExpand?: () => void
 }) {
 	const {item, color, durationMs, acceptedKinds, onToggleExpand} = props
+	const label = itemLabel(item)
 	const duration = `${(durationMs / 1000).toFixed(2)}s`
 
 	return html`
 		<div class="item-row" @click=${onToggleExpand}>
-			<span class="color-swatch" style=${color ? `background-color: ${color}` : ""}></span>
+			${color ? html`<span class="color-swatch" style=${`background-color: ${color}`}></span>` : null}
 			<span class="icon">${renderIcon(item.kind)}</span>
-			<span class="label">${itemLabel(item)}</span>
+			<span class="label" title=${label}>${label}</span>
 			${renderRuleHint(acceptedKinds)}
 			<span class="duration">${duration}</span>
 		</div>

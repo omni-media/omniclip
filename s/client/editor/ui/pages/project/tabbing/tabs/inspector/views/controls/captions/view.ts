@@ -1,3 +1,4 @@
+import themeCss from "../../../../../../../../../theme.css.js"
 
 import {html} from "lit"
 import type {TextStyleOptions} from "pixi.js"
@@ -6,7 +7,6 @@ import {
 	Item,
 	Kind,
 	makeTranscriber,
-	type Transcription,
 	defaultTranscriberSpec,
 } from "@omnimedia/omnitool"
 
@@ -30,7 +30,7 @@ import "@awesome.me/webawesome/dist/components/number-input/number-input.js"
 
 
 export const CaptionsControls = shadow((context: EditorContext, item: Idx.VideoItem | Idx.AudioItem) => {
-	useCss(controlsStyles, textStyleCss, aiControlStyles, styleCss)
+	useCss(themeCss, controlsStyles, textStyleCss, aiControlStyles, styleCss)
 
 	const session = context.session
 	const index = context.session.index
@@ -50,7 +50,6 @@ export const CaptionsControls = shadow((context: EditorContext, item: Idx.VideoI
 	const maxChars = useSignal(existingCaption?.maxChars ?? 42)
 	const maxDuration = useSignal(existingCaption?.maxDuration ?? 3500)
 	const maxSilence = useSignal(existingCaption?.maxSilence ?? 750)
-	const transcript = useSignal<Transcription | null>(existingCaption?.transcript ?? null)
 
 	const disposeTranscriber = () => {
 		transcriber()?.dispose()
@@ -180,7 +179,6 @@ export const CaptionsControls = shadow((context: EditorContext, item: Idx.VideoI
 	const removeCaption = async () => {
 		if (existingCaption) {
 			context.session.deleteClip(existingCaption.id)
-			transcript(null)
 			status("Subtitles removed.")
 			error("")
 		}
@@ -197,95 +195,87 @@ export const CaptionsControls = shadow((context: EditorContext, item: Idx.VideoI
 	`
 
 	return html`
-		<div class="ai-panel">
-			<div class="controls-group ai-section">
-				<h4 class="heading">Subtitles</h4>
-
-				<div class="ai-hero">
-					<div class="ai-icon">${speechToTextSvg}</div>
+		<div class="visual-properties">
+			<wa-details open icon-placement="start">
+				<span slot="summary">${speechToTextSvg}Subtitles</span>
+				<div class="ai-section">
 					<p class="ai-description">Transcribe audio using AI</p>
-				</div>
 
-				<label class="field-grid">
-					<span class="field-label">Source Language</span>
-					<wa-select size="small" .value=${language()}
-						@change=${(e: Event) => language(valueOf(e))}>
-						${LANGUAGES.map(([value, label]) => html`<wa-option value=${value}>${label}</wa-option>`)}
-					</wa-select>
-				</label>
+					<label class="field-grid">
+						<span class="field-label">Language</span>
+						<wa-select size="small" .value=${language()}
+							@change=${(e: Event) => language(valueOf(e))}>
+							${LANGUAGES.map(([value, label]) => html`<wa-option value=${value}>${label}</wa-option>`)}
+						</wa-select>
+					</label>
 
-				<label class="field-grid">
-					<span class="field-label">Model</span>
-					<wa-select size="small" .value=${model()}
-						?disabled=${generating()}
-						@change=${(e: Event) => setModel(valueOf(e) as TranscriberModel)}>
-						${transcriberModels.map(({id, name}) => html`<wa-option value=${id}>${name}</wa-option>`)}
-					</wa-select>
-				</label>
-
-				<label class="field-grid">
-					<span class="field-label">Style</span>
-					<wa-select size="small" value="default">
-						<wa-option value="default">Default</wa-option>
-					</wa-select>
-				</label>
-
-				<wa-details summary="Advanced" icon-placement="start" class="advanced-panel">
-					<div class="advanced-fields">
-						<label class="field-grid">
-							<span class="field-label">Device</span>
-							<wa-select size="small" .value=${device()}
-								?disabled=${generating()}
-								@change=${(e: Event) => setDevice(valueOf(e) as AiDevice)}>
-								${AI_DEVICES.map(([value, label]) => html`<wa-option value=${value}>${label}</wa-option>`)}
-							</wa-select>
-						</label>
-
-						<label class="field-grid">
-							<span class="field-label">DType</span>
-							<wa-select size="small" .value=${dtype()}
-								?disabled=${generating()}
-								@change=${(e: Event) => setDtype(valueOf(e) as AiDtype)}>
-								${AI_DTYPES.map(([value, label]) => html`<wa-option value=${value}>${label}</wa-option>`)}
-							</wa-select>
-						</label>
-
-						${numField("Max Chars", "maxChars", 1, 160)}
-						${numField("Max Duration", "maxDuration", 100)}
-						${numField("Max Silence", "maxSilence", 50)}
-					</div>
-				</wa-details>
-
-				<div class="action-row">
-					<wa-button variant="brand"
-						?loading=${generating()}
-						?disabled=${generating() || Boolean(existingCaption)}
-						@click=${generate}>
-						Generate Subtitles
-					</wa-button>
-					${existingCaption ? html`
-						<button class="icon-button" title="Remove subtitles"
+					<label class="field-grid">
+						<span class="field-label">Model</span>
+						<wa-select size="small" .value=${model()}
 							?disabled=${generating()}
-							@click=${removeCaption}>
-							${binSvg}
-						</button>
-					` : null}
+							@change=${(e: Event) => setModel(valueOf(e) as TranscriberModel)}>
+							${transcriberModels.map(({id, name}) => html`<wa-option value=${id}>${name}</wa-option>`)}
+						</wa-select>
+					</label>
+
+					<wa-details summary="Advanced" icon-placement="start" class="advanced-panel">
+						<div class="advanced-fields">
+							<label class="field-grid">
+								<span class="field-label">Device</span>
+								<wa-select size="small" .value=${device()}
+									?disabled=${generating()}
+									@change=${(e: Event) => setDevice(valueOf(e) as AiDevice)}>
+									${AI_DEVICES.map(([value, label]) => html`<wa-option value=${value}>${label}</wa-option>`)}
+								</wa-select>
+							</label>
+
+							<label class="field-grid">
+								<span class="field-label">DType</span>
+								<wa-select size="small" .value=${dtype()}
+									?disabled=${generating()}
+									@change=${(e: Event) => setDtype(valueOf(e) as AiDtype)}>
+									${AI_DTYPES.map(([value, label]) => html`<wa-option value=${value}>${label}</wa-option>`)}
+								</wa-select>
+							</label>
+
+							${numField("Max Chars", "maxChars", 1, 160)}
+							${numField("Max Duration", "maxDuration", 100)}
+							${numField("Max Silence", "maxSilence", 50)}
+						</div>
+					</wa-details>
+
+					<div class="action-row">
+						<wa-button variant="brand"
+							?loading=${generating()}
+							?disabled=${generating() || Boolean(existingCaption)}
+							@click=${generate}>
+							Generate Subtitles
+						</wa-button>
+						${existingCaption ? html`
+							<button class="icon-button" title="Remove subtitles"
+								?disabled=${generating()}
+								@click=${removeCaption}>
+								${binSvg}
+							</button>
+						` : null}
+					</div>
+
+					${status() ? html`<div class="status">${status()}</div>` : null}
+					${error() ? html`<div class="status" data-error>${error()}</div>` : null}
 				</div>
+			</wa-details>
 
-				${status() ? html`<div class="status">${status()}</div>` : null}
-				${error() ? html`<div class="status" data-error>${error()}</div>` : null}
-			</div>
+			${existingCaption?.transcript ? html`
+				<wa-details open summary="Preview" icon-placement="start">
+					${renderTranscriptPreview(existingCaption.transcript, maxChars())}
+				</wa-details>
+			` : null}
 
-			<div class="controls-group preview ai-section">
-				<div class="section-label">Preview</div>
-				${renderTranscriptPreview(transcript(), maxChars())}
-			</div>
-
-			<div class="controls-group text-styles ai-section">
-				<div class="section-label">Style</div>
-				${renderCaptionStyleControls(styleItem, updateStyle)}
-			</div>
+			${styleItem ? html`
+				<wa-details open summary="Style" icon-placement="start">
+					${renderCaptionStyleControls(styleItem, updateStyle)}
+				</wa-details>
+			` : null}
 		</div>
 	`
 })
-

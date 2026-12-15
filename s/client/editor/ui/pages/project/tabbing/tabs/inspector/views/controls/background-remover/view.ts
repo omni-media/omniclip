@@ -1,3 +1,4 @@
+import themeCss from "../../../../../../../../../theme.css.js"
 
 import {html} from "lit"
 import {shadow, useCss, useMount, useOnce, useSignal} from "@e280/sly"
@@ -27,7 +28,7 @@ import "@awesome.me/webawesome/dist/components/select/select.js"
 import "@awesome.me/webawesome/dist/components/details/details.js"
 
 export const BackgroundRemoverControls = shadow((context: EditorContext, item: Item.Image) => {
-	useCss(controlsStyles, aiControlStyles)
+	useCss(themeCss, controlsStyles, aiControlStyles)
 
 	const canvas = useOnce(() => document.createElement("canvas"))
 
@@ -148,60 +149,58 @@ export const BackgroundRemoverControls = shadow((context: EditorContext, item: I
 	}
 
 	return html`
-		<div class="ai-panel">
-			<div class="controls-group ai-section">
-				<h4 class="heading">Background</h4>
-
-				<div class="ai-hero">
-					<div class="ai-icon">${cleanSvg}</div>
+		<div class="visual-properties">
+			<wa-details open icon-placement="start">
+				<span slot="summary">${cleanSvg}Background</span>
+				<div class="ai-section">
 					<p class="ai-description">
 						${isRemoved ? "Background has been removed" : "Remove image background using AI"}
 					</p>
-				</div>
 
-				<label class="field-grid">
-					<span class="field-label">Model</span>
-					<wa-select size="small" .value=${model()}
-						?disabled=${running()}
-						@change=${(e: Event) => setModel(valueOf(e) as BgRemoverModel)}>
-						${backgroundRemoverModels.map(({id, name}) => html`<wa-option value=${id}>${name}</wa-option>`)}
-					</wa-select>
-				</label>
+					<label class="field-grid">
+						<span class="field-label">Model</span>
+						<wa-select size="small" .value=${model()}
+							?disabled=${running()}
+							@change=${(e: Event) => setModel(valueOf(e) as BgRemoverModel)}>
+							${backgroundRemoverModels.map(({id, name}) => html`<wa-option value=${id}>${name}</wa-option>`)}
+						</wa-select>
+					</label>
 
-				<wa-details summary="Advanced" icon-placement="start" class="advanced-panel">
-					<div class="advanced-fields">
-						<label class="field-grid">
-							<span class="field-label">Device</span>
-							<wa-select size="small" .value=${device()}
-								?disabled=${running()}
-								@change=${(e: Event) => setDevice(valueOf(e) as AiDevice)}>
-								${AI_DEVICES.map(([value, label]) => html`<wa-option value=${value}>${label}</wa-option>`)}
-							</wa-select>
-						</label>
+					<wa-details summary="Advanced" icon-placement="start" class="advanced-panel">
+						<div class="advanced-fields">
+							<label class="field-grid">
+								<span class="field-label">Device</span>
+								<wa-select size="small" .value=${device()}
+									?disabled=${running()}
+									@change=${(e: Event) => setDevice(valueOf(e) as AiDevice)}>
+									${AI_DEVICES.map(([value, label]) => html`<wa-option value=${value}>${label}</wa-option>`)}
+								</wa-select>
+							</label>
 
-						<label class="field-grid">
-							<span class="field-label">DType</span>
-							<wa-select size="small" .value=${dtype()}
-								?disabled=${running()}
-								@change=${(e: Event) => setDtype(valueOf(e) as AiDtype)}>
-								${AI_DTYPES.map(([value, label]) => html`<wa-option value=${value}>${label}</wa-option>`)}
-							</wa-select>
-						</label>
+							<label class="field-grid">
+								<span class="field-label">DType</span>
+								<wa-select size="small" .value=${dtype()}
+									?disabled=${running()}
+									@change=${(e: Event) => setDtype(valueOf(e) as AiDtype)}>
+									${AI_DTYPES.map(([value, label]) => html`<wa-option value=${value}>${label}</wa-option>`)}
+								</wa-select>
+							</label>
+						</div>
+					</wa-details>
+
+					<div class="action-row">
+						<wa-button variant="brand"
+							?loading=${running()}
+							?disabled=${running()}
+							@click=${removeBackground}>
+							${isRemoved ? "Run Again" : "Remove Background"}
+						</wa-button>
 					</div>
-				</wa-details>
 
-				<div class="action-row">
-					<wa-button variant="brand"
-						?loading=${running()}
-						?disabled=${running()}
-						@click=${removeBackground}>
-						${isRemoved ? "Run Again" : "Remove Background"}
-					</wa-button>
+					${status() ? html`<div class="status">${status()}</div>` : null}
+					${error() ? html`<div class="status" data-error>${error()}</div>` : null}
 				</div>
-
-				${status() ? html`<div class="status">${status()}</div>` : null}
-				${error() ? html`<div class="status" data-error>${error()}</div>` : null}
-			</div>
+			</wa-details>
 		</div>
 	`
 })

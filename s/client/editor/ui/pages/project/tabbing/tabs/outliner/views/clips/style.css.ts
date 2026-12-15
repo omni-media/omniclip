@@ -7,44 +7,14 @@ export default css`@layer view {
 	display: block;
 }
 
-.search-bar {
-	padding: 0.75em;
-	border-bottom: 1px solid #101010;
-	background: #0f0f0f;
-
-	& input {
-		width: 100%;
-		min-width: 0;
-		height: 32px;
-		padding: 0 0.65em;
-		background: #161616;
-		border: 1px solid transparent;
-		border-radius: 7px;
-		color: #d3d3d3;
-		font-family: inherit;
-		font-size: var(--font-size-xs);
-		transition: background 0.12s ease, border-color 0.12s ease;
-	}
-
-	& input::placeholder {
-		color: #777;
-	}
-
-	& input:focus {
-		outline: none;
-		border-color: #3a3a3a;
-	}
-}
+.search-bar { margin: 8px; }
 
 .outliner-content {
-	flex: 1;
-	min-height: 0;
-	padding: 0.75em;
-	overflow: auto;
+	padding: 0 7px 7px;
 }
 
 .placeholder {
-	color: #8f8f8f;
+	color: #9d9d9d;
 	font-size: var(--font-size-xs);
 	text-align: center;
 	padding: 2em;
@@ -57,13 +27,34 @@ wa-tree {
 
 wa-tree-item {
 	&::part(item) {
-		min-height: 30px;
-		border-radius: 5px;
+		min-height: 32px;
+		padding-right: 8px;
+		border-radius: 7px;
+		background: transparent;
+	}
+
+	&::part(item):hover { background: #1c1c1c; }
+	&[data-active]::part(item) {
+		background: #292929;
+		box-shadow: inset 0 0 0 1px #393939;
+	}
+
+	&[data-structure] > .item-row .icon { color: #bcbaca; }
+	&[data-active] > .item-row .label { color: #fff; }
+
+	&[data-structure] > .item-row .label {
+		color: #eee;
+		font-weight: 600;
+	}
+
+	&[data-root]::part(item) {
+		padding-left: 6px;
 	}
 
 	&::part(expand-button) {
-		font-size: 0.75em;
-		width: 1.67em;
+		font-size: 9px;
+		width: 20px;
+		opacity: 0.6;
 	}
 
 	&[data-root]::part(expand-button) {
@@ -78,18 +69,29 @@ wa-tree-item {
 
 .item-row {
 	display: grid;
-	grid-template-columns: 0.7em 1.2em minmax(0, 1fr) auto 4em;
+	grid-template-columns: 16px minmax(0, 1fr) auto auto;
+	position: relative;
 	align-items: center;
-	gap: 0.4em;
+	gap: 7px;
 	min-width: 0;
 	width: 100%;
+	padding-left: 6px;
 }
 
 .color-swatch {
-	width: 0.45em;
-	height: 1.2em;
+	position: absolute;
+	left: 0;
+	width: 3px;
+	height: 15px;
 	border-radius: 2px;
-	background: #4c535e;
+}
+
+.gap-icon {
+	width: 15px;
+	height: 11px;
+	border: 1px solid #686868;
+	border-radius: 3px;
+	background: repeating-linear-gradient(135deg, transparent 0 2px, #555 2px 3px);
 }
 
 .icon {
@@ -120,7 +122,8 @@ wa-tree-item {
 }
 
 .duration {
-	color: #8f8f8f;
+	color: #999;
+	font-variant-numeric: tabular-nums;
 	font-size: var(--font-size-xs);
 	justify-self: end;
 }

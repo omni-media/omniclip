@@ -11,6 +11,7 @@ import type {AppRouter} from "../router.js"
 import {TabBar} from "./tabbing/bar/view.js"
 import themeCss from "../../../theme.css.js"
 import {EditTab} from "./tabbing/tabs/edit/view.js"
+import {titleFromId} from "../projects/constants.js"
 import {AudioPanel} from "./tabbing/tabs/audio/view.js"
 import {ExportTab} from "./tabbing/tabs/export/view.js"
 import {ProjectNotFoundPage} from "./not-found/view.js"
@@ -23,6 +24,8 @@ import {BrowserTabPanel} from "./tabbing/tabs/browser/view.js"
 import {openExport} from "../../logic/modals/export/modal.js"
 import modalCss from "../../../context/parts/modal/modal.css.js"
 import {settingsModal} from "../../logic/modals/settings/modal.js"
+import undoSvg from "../../icons/material-design-icons/undo.svg.js"
+import redoSvg from "../../icons/material-design-icons/redo.svg.js"
 import {shortcutsModal} from "../../logic/modals/shortcuts/modal.js"
 import {TimelineViewport} from "./tabbing/tabs/edit/views/viewport/view.js"
 
@@ -47,6 +50,7 @@ export const ProjectPage = shadow((router: AppRouter, projectId: string) => {
 
 		const assistantOpen = useSignal(false)
 
+		const title = titleFromId(projectId)
 		const manager = context.tabs
 
 		const isEditTabActive = manager.activeTabId() === "edit"
@@ -71,40 +75,43 @@ export const ProjectPage = shadow((router: AppRouter, projectId: string) => {
 						${TabBar(manager)}
 					</div>
 
-					<div class=right>
-						<wa-button
-							@click=${() => assistantOpen(true)}
-							class=assistant size="small">
+					<div class="project-actions">
+						<span class="project-title" title=${title}>${title}</span>
+						<div class="spacer"></div>
+						<button title="Undo" aria-label="Undo" @click=${context.undo} ?disabled=${context.strata.edit.undoable === 0}>
+							${undoSvg}
+						</button>
+						<button title="Redo" aria-label="Redo" @click=${context.redo} ?disabled=${context.strata.edit.redoable === 0}>
+							${redoSvg}
+						</button>
+					</div>
+
+					<div class="right">
+						<wa-button @click=${() => assistantOpen(true)} class="assistant" size="small">
 							<span slot="start" class="assistant-mark" aria-hidden="true">✦</span>
 							<span class="assistant-label">Ask AI</span>
 						</wa-button>
 
-   					<wa-button
-     					@click=${openSettings}
-							class=settings size="small">
-      				<wa-icon slot="start" name="gear"></wa-icon>
-      				Settings
-    				</wa-button>
-
-   					<wa-button
-     					@click=${openShortcuts}
-							class=shortcuts size="small">
-      				<wa-icon slot="start" name="keyboard"></wa-icon>
-      				Shortcuts
-    				</wa-button>
-
-						<div class=spacer></div>
-
-					<wa-button
-							@click=${() => openExport(context, context.session.timelineFrom(context.session.$viewedItemId()))}
-							class=export
-							size="small"
-						>
-      				<wa-icon slot="start" name="download"></wa-icon>
-      				Export
-    				</wa-button>
+						<div class="editor-actions">
+							<wa-button @click=${openSettings} class="settings" size="small">
+								<wa-icon slot="start" name="gear"></wa-icon>
+								Settings
+							</wa-button>
+							<wa-button @click=${openShortcuts} class="shortcuts" size="small">
+								<wa-icon slot="start" name="keyboard"></wa-icon>
+								Shortcuts
+							</wa-button>
+							<div class="spacer"></div>
+							<wa-button
+								@click=${() => openExport(context, context.session.timelineFrom(context.session.$viewedItemId()))}
+								class="export"
+								size="small"
+							>
+								<wa-icon slot="start" name="download"></wa-icon>
+								Export
+							</wa-button>
+						</div>
 					</div>
-
 				</header>
 
 				<div class="layout-grid">

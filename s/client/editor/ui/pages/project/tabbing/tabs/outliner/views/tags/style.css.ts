@@ -13,7 +13,7 @@ export default css`@layer view {
 	display: flex;
 	flex-direction: column;
 	gap: 0.7em;
-	padding: 0.75em;
+	padding: 8px;
 }
 
 .toolbar {
@@ -211,8 +211,9 @@ wa-button {
 }
 
 .empty {
-	padding: 1em 0.5em;
-	color: #858585;
+	padding: 2em;
+	color: #9d9d9d;
+	font-size: var(--font-size-xs);
 	text-align: center;
 }
 

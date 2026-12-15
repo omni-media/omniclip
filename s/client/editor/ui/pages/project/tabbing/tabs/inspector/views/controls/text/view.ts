@@ -9,15 +9,13 @@ import {controlsStyles} from '../styles.css.js'
 import {FiltersControls} from '../filters/view.js'
 import {renderFontDetails} from './details/font.js'
 import {renderFillDetails} from './details/fill.js'
-import {TransformControls} from '../transform/view.js'
-import {KeyframesControls} from '../keyframes/view.js'
 import {renderLayoutDetails} from './details/layout.js'
 import {renderStrokeDetails} from './details/stroke.js'
 import {AnimationsControls} from '../animations/view.js'
-import {CompositingControls} from '../compositing/view.js'
 import themeCss from '../../../../../../../../../theme.css.js'
 import {renderMultilineDetails} from './details/multiline.js'
 import {renderDropShadowDetails} from './details/dropshadow.js'
+import {renderVisualProperties} from '../visual-properties.js'
 import {ItemControlTabs, itemControlTabsCss} from '../control-tabs.js'
 import addSvg from '../../../../../../../../icons/gravity-ui/add.svg.js'
 import {EditorContext} from '../../../../../../../../../context/context.js'
@@ -26,7 +24,7 @@ import {TEXT_STYLE_DEFAULTS, TEXT_STYLE_OPTIONS} from '../../../../edit/constant
 import '@awesome.me/webawesome/dist/components/details/details.js'
 
 export type TextDetailsProps = {
-	style: TextStyleOptions
+	style: Required<TextStyleOptions>
 	options: typeof TEXT_STYLE_OPTIONS
 	update: (v: TextStyleOptions) => void
 }
@@ -40,17 +38,18 @@ export const TextControls = shadow((context: EditorContext, item: Item.Text) => 
 
 	const renderTextControls = (props: TextDetailsProps): TemplateResult => {
 		return html`
-			<div class="controls-group">
-				<label for="content-input">Content</label>
-				<textarea
-					id="content-input"
-					class="text-input"
-					.value=${item.content}
-					@input=${(e: any) => session.edit(o => o.set<Item.Text>(item.id, {content: e.target.value}))}
-				></textarea>
-			</div>
-
-			<div class="text-style-controls">
+			<div class="visual-properties text-style-controls">
+				<div class="content-field">
+					<label for="content-input"><wa-icon name="align-left"></wa-icon>Content</label>
+					<textarea
+						id="content-input"
+						class="text-input"
+						.value=${item.content}
+						@input=${(e: Event) => session.edit(o => o.set<Item.Text>(item.id, {
+							content: (e.target as HTMLTextAreaElement).value,
+						}))}
+					></textarea>
+				</div>
 				${renderFontDetails(props)}
 				${renderFillDetails(props)}
 				${renderMultilineDetails(props)}
@@ -61,25 +60,7 @@ export const TextControls = shadow((context: EditorContext, item: Item.Text) => 
 		`
 	}
 
-	const renderOtherControls = () => {
-		return html`
-			<div class="controls-group">
-				<h4 class="heading">Transform</h4>
-				${TransformControls(context, item)}
-			</div>
-
-			<div class="controls-group">
-				${KeyframesControls(context, item)}
-			</div>
-
-			<div class="controls-group">
-				<h4 class="heading">Compositing</h4>
-				${CompositingControls(context, item)}
-			</div>
-		`
-	}
-
-	const otherControls = renderOtherControls()
+	const otherControls = renderVisualProperties(context, item)
 	const styleItem = session.index.getItemMaybe<Item.TextStyle>(item.styleId)
 
 	if(!styleItem) {

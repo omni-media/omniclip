@@ -4,10 +4,11 @@ import {shadow, useCss} from "@e280/sly"
 import {Item} from "@omnimedia/omnitool"
 
 import {controlsStyles} from "./styles.css.js"
+import themeCss from "../../../../../../../../theme.css.js"
 import {EditorContext} from "../../../../../../../../context/context.js"
 
 export const InfoControls = shadow((context: EditorContext, item: Item.Any) => {
-	useCss(controlsStyles)
+	useCss(themeCss, controlsStyles)
 
 	return html`
 		<div class="controls-group">

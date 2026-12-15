@@ -21,6 +21,12 @@ export default css`
 .library {
 	display: block;
 
+	wa-dropdown-item {
+		padding: 6px 10px;
+		font-size: var(--font-size-xs);
+		line-height: 16px;
+	}
+
 	> wa-button {
 		width: 100%;
 

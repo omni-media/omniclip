@@ -1,9 +1,12 @@
+
 import {html} from "lit"
 import {shadow, useCss} from "@e280/sly"
 import {Item, Kind} from "@omnimedia/omnitool"
 
 import styleCss from "./style.css.js"
 import {controlsStyles} from "../styles.css.js"
+import themeCss from "../../../../../../../../../theme.css.js"
+import sliderCss from "../../../../../../../../css/slider.css.js"
 import type {Idx} from "../../../../../../../../logic/parts/index.js"
 import {add, update} from "../../../../../../../../logic/parts/mutate.js"
 import {EditorContext} from "../../../../../../../../../context/context.js"
@@ -19,7 +22,7 @@ const BLEND_MODES = [
 ]
 
 export const CompositingControls = shadow((context: EditorContext, item: Idx.VideoItem | Item.Image | Item.Text) => {
-	useCss(controlsStyles, styleCss)
+	useCss(themeCss, controlsStyles, sliderCss, styleCss)
 	const findAlphaFilter = () => (item.filterIds ?? [])
 		.map(id => context.session.index.items.get(id))
 		.find((candidate): candidate is Item.Filter<"AlphaFilter"> =>
@@ -86,31 +89,29 @@ export const CompositingControls = shadow((context: EditorContext, item: Idx.Vid
 					${BLEND_MODES.map(mode => html`<wa-option value=${mode}>${mode}</wa-option>`)}
 				</wa-select>
 			</div>
-			<div class="control-row">
-				<label for="opacity">Opacity</label>
-				<div class="inputs">
-					<wa-slider
-						id="opacity"
-						size="small"
+			<div class="filled-slider">
+				<wa-slider
+					aria-label="Opacity"
+					min="0"
+					max="1"
+					step="0.01"
+					.value=${opacity}
+					@input=${handleSliderInput}
+				></wa-slider>
+				<span>Opacity</span>
+				<span>
+					<input
+						aria-label="Opacity percentage"
+						type="number"
 						min="0"
-						max="1"
-						step="0.01"
-						.value=${opacity}
-						@input=${handleSliderInput}
-					></wa-slider>
-					<div class="input-group">
-						<input
-							type="number"
-							min="0"
-							max="100"
-							step="1"
-							.value=${Math.round(opacity * 100).toString()}
-							@input=${handleNumberInput}
-						>
-						<span class="suffix">%</span>
-					</div>
-				</div>
+						max="100"
+						step="1"
+						.value=${Math.round(opacity * 100).toString()}
+						@input=${handleNumberInput}
+					>%
+				</span>
 			</div>
 		</div>
 	`
 })
+

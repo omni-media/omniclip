@@ -6,13 +6,13 @@ import {Path, Schema} from "../utils.js"
 import {createPropertyRenderer} from "./property.js"
 
 export const renderFilterAdjustments = (props: {
-	filter: Item.Filter | null
+	filter: Item.Filter
 	setFilterParams: (filter: Item.Filter, path: Path, value: any) => void
 }) => {
 	const {def, schemaEntries, defaultParams} = Schema.meta(props.filter)
 
-	if (!props.filter || !def)
-		return html`<p class="empty-state">Select a filter to edit its parameters.</p>`
+	if (!def)
+		return html`<p class="empty-state">Filter settings unavailable.</p>`
 
 	const renderProperty = createPropertyRenderer(
 		props.filter,
@@ -28,7 +28,7 @@ export const renderFilterAdjustments = (props: {
 							name,
 							config,
 							[name],
-							(props.filter!.params ?? defaultParams)[name as keyof typeof props.filter.params],
+							(props.filter.params ?? defaultParams)[name as keyof typeof props.filter.params],
 						)
 					)}
 				</div>

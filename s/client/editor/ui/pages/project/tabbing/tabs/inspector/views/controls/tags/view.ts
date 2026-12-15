@@ -8,16 +8,19 @@ import {shadow, useCss, useRef, useSignal} from "@e280/sly"
 import styleCss from "./style.css.js"
 import {TagList} from "./views/list.js"
 import {controlsStyles} from "../styles.css.js"
+import themeCss from "../../../../../../../../../theme.css.js"
 import {EditorContext} from "../../../../../../../../../context/context.js"
 import {assignTags} from "../../../../../../../../../context/parts/tags/ops.js"
 import {ruleConflictMessage} from "../../../../../../../../logic/utils/rule-conflict.js"
 
+import "@awesome.me/webawesome/dist/components/icon/icon.js"
+import "@awesome.me/webawesome/dist/components/details/details.js"
 import "@awesome.me/webawesome/dist/components/tag/tag.js"
 import "@awesome.me/webawesome/dist/components/select/select.js"
 import "@awesome.me/webawesome/dist/components/option/option.js"
 
 export const TagControls = shadow((context: EditorContext, itemId: Id) => {
-	useCss(controlsStyles, styleCss)
+	useCss(themeCss, controlsStyles, styleCss)
 
 	const error = useSignal("")
 	const selectedId = useRef(itemId)
@@ -51,19 +54,23 @@ export const TagControls = shadow((context: EditorContext, itemId: Id) => {
 	}
 
 	return html`
-	<div class="controls-group fields">
-		<h4 class="heading">Tags</h4>
-		${TagList({itemId, tags: assignedTags, colorTagId: colorTag?.id, save})}
-		<wa-select aria-label="Assign a tag" size="small"
-			placeholder=${hasAvailableTags ? "Assign a tag" : "No tags to assign"}
-			.value=${""}
-			?disabled=${!hasAvailableTags}
-			@change=${addTag}>
-			${repeat(availableTags, tag => `${tag.id}:${tag.label}`, tag => html`
-				<wa-option value=${tag.id}>${tag.label}</wa-option>
-			`)}
-		</wa-select>
-		${error() ? html`<span class="error" role="alert">${error()}</span>` : ""}
+	<div class="visual-properties">
+		<wa-details open icon-placement="start">
+			<span slot="summary"><wa-icon name="tags"></wa-icon>Tags</span>
+			<div class="tag-fields">
+				${TagList({itemId, tags: assignedTags, colorTagId: colorTag?.id, save})}
+				<wa-select aria-label="Assign a tag" size="small"
+					placeholder=${hasAvailableTags ? "Assign a tag" : "No tags to assign"}
+					.value=${""}
+					?disabled=${!hasAvailableTags}
+					@change=${addTag}>
+					${repeat(availableTags, tag => `${tag.id}:${tag.label}`, tag => html`
+						<wa-option value=${tag.id}>${tag.label}</wa-option>
+					`)}
+				</wa-select>
+				${error() ? html`<span class="error" role="alert">${error()}</span>` : ""}
+			</div>
+		</wa-details>
 	</div>
 	`
 })
