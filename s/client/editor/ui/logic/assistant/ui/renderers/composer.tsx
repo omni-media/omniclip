@@ -1,12 +1,12 @@
 
 import {reactBindings} from "@e280/strata"
 import {useEffect, useId, useState} from "react"
-import {Clock3Icon, MousePointer2Icon} from "lucide-react"
 import {AuiIf, ComposerPrimitive} from "@assistant-ui/react"
 import type {BillingStatus} from "@omnimedia/omniso/billing"
 import {LexicalComposerInput} from "@assistant-ui/react-lexical"
 import WaDropdown from "@awesome.me/webawesome/dist/react/dropdown/index.js"
 import WaDropdownItem from "@awesome.me/webawesome/dist/react/dropdown-item/index.js"
+import {Brain, Check, ChevronUp, Clock3Icon, MousePointer2Icon, Scale, Zap} from "lucide-react"
 
 import {Mentions} from "./mentions.js"
 import {CreditPopover} from "./credit-popover.js"
@@ -19,10 +19,10 @@ import {formatTime} from "../../../../pages/project/tabbing/utils/format-time.js
 
 const {useTracked} = reactBindings({useEffect, useState})
 
-const effortLabels: Record<ReasoningEffort, string> = {
-	low: "Fast",
-	medium: "Balanced",
-	xhigh: "Deep",
+const efforts = {
+	low: {label: "Fast", icon: Zap},
+	medium: {label: "Balanced", icon: Scale},
+	xhigh: {label: "Deep", icon: Brain},
 }
 
 export function ChatComposer({context, effort, onEffortChange, status}: {
@@ -47,16 +47,19 @@ export function ChatComposer({context, effort, onEffortChange, status}: {
 				: <LexicalComposerInput autoFocus formatter={mentionFormatter} placeholder="Ask anything or @mention media…" />}
 			<WaDropdown
 				className="thinking-effort"
+				placement="top-start"
+				distance={6}
 				onWaSelect={event => onEffortChange(
 					(event.detail.item as HTMLElementTagNameMap["wa-dropdown-item"]).value as ReasoningEffort,
 				)}>
 				<button slot="trigger" type="button" title="Thinking effort for this turn" disabled={outOfCredits}>
-					{effortLabels[effort]} <span>⌄</span>
+					{efforts[effort].label} <ChevronUp size={12} aria-hidden />
 				</button>
-				{(Object.keys(effortLabels) as ReasoningEffort[]).map(value =>
+				{Object.entries(efforts).map(([value, {label, icon: Icon}]) =>
 					<WaDropdownItem key={value} value={value} disabled={outOfCredits}>
-						<span className="thinking-check">{effort === value ? "✓" : ""}</span>
-						{effortLabels[value]}
+						<Icon slot="icon" size={14} aria-hidden />
+						{label}
+						{effort === value && <Check slot="details" size={14} className="thinking-check" />}
 					</WaDropdownItem>,
 				)}
 			</WaDropdown>

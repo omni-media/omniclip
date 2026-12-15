@@ -159,17 +159,13 @@ const Items: FC<ItemsProps> = ({
                   item={item}
                   index={index}
                   title={item.label}
-                  className="hover:bg-accent focus:bg-accent data-[highlighted]:bg-accent flex w-full flex-col items-start gap-0.5 px-3 py-2 text-start transition-colors outline-none"
+                  aria-label={[item.label, item.description, item.metadata?.location].filter(Boolean).join(", ")}
+                  className="mention-option"
                 >
-                  <span className="mention-option-label flex items-center gap-2 text-sm font-medium">
-                    <Icon className="text-primary size-3.5 shrink-0" />
-                    <span>{item.label}</span>
-                    {typeof item.metadata?.location === "string" && <small className="mention-option-location">{item.metadata.location}</small>}
-                  </span>
-                  {item.description && (
-                    <span className="text-muted-foreground ms-5.5 text-xs leading-tight">
-                      {item.description}
-                    </span>
+                  <Icon className="size-3.5" />
+                  <span>{item.label}</span>
+                  {typeof item.metadata?.location === "string" && (
+                    <small>{item.metadata.location}</small>
                   )}
                 </ComposerPrimitive.TriggerPopoverItem>
               )
@@ -207,7 +203,7 @@ const ComposerTriggerPopoverImpl: FC<ComposerTriggerPopoverProps> = ({
     <ComposerPrimitive.TriggerPopover
       data-slot="composer-trigger-popover"
       className={cn(
-        "aui-composer-trigger-popover bg-popover text-popover-foreground absolute start-0 bottom-full z-50 mb-2 w-64 overflow-hidden rounded-xl border",
+        "aui-composer-trigger-popover absolute start-0 bottom-full z-50 mb-2",
         className,
       )}
       isLoading={isLoading}

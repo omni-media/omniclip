@@ -1,6 +1,6 @@
 
 import {useEffect, useState} from "react"
-import {ArrowDownIcon} from "lucide-react"
+import {ArrowDownIcon, ArrowRight, Sparkles} from "lucide-react"
 import {AssistantRuntimeProvider, AuiIf, ThreadPrimitive} from "@assistant-ui/react"
 
 import {useChatPanel} from "./parts/panel.js"
@@ -56,9 +56,10 @@ export function AssistantChat({context, onClose}: {
 				turnAnchor="top">
 				<AuiIf condition={state => state.thread.isEmpty}>
 					<div className={fullscreen ? "welcome welcome-fullscreen" : "welcome"}>
-						<strong>How can I help you today?</strong>
-						{!fullscreen && <span>Ask about Omniclip and video editing.</span>}
-						{fullscreen && suggestions}
+						<Sparkles className="welcome-icon" size={24} aria-hidden />
+						<strong>What would you like to edit?</strong>
+						<span>Describe a change or @mention a clip.</span>
+						{suggestions}
 						{fullscreen && composer}
 					</div>
 				</AuiIf>
@@ -74,7 +75,6 @@ export function AssistantChat({context, onClose}: {
 
 		<AuiIf condition={state => !fullscreen || !state.thread.isEmpty}>
 			<div className="composer-shell">
-				{!fullscreen && <AuiIf condition={state => state.thread.isEmpty}>{suggestions}</AuiIf>}
 				{composer}
 			</div>
 		</AuiIf>
@@ -82,17 +82,21 @@ export function AssistantChat({context, onClose}: {
 
 	const accessTitle = () => {
 		if (!signedIn)
-			return auth.isPending ? "Checking your session…" : "Sign in to use cloud AI"
+			return auth.isPending ? "Checking your session…" : "Sign in to Omniclip AI"
 		if (billingError)
 			return "Could not load your subscription"
 		return balance ? "Subscribe to use cloud AI" : "Checking your subscription…"
 	}
 
 	const accessNotice = <div className="cloud-sign-in">
+		<Sparkles size={26} aria-hidden />
 		<strong>{accessTitle()}</strong>
-		<p>Or connect your own AI agent through{" "}
+		{!signedIn && !auth.isPending && <p>Get help editing your videos with AI.</p>}
+		{(signedIn || !auth.isPending) && <a href="#/account">
+			{signedIn ? "Open account" : "Sign in"} <ArrowRight size={14} aria-hidden />
+		</a>}
+		<p className="mcp-option">Or connect your own agent via{" "}
 			<button type="button" className="mcp-link" onClick={openMcpSettings}>local MCP</button>.</p>
-		{(signedIn || !auth.isPending) && <a href="#/account">{signedIn ? "Open account" : "Sign in"}</a>}
 	</div>
 
 	return <AssistantRuntimeProvider runtime={runtime} config={config}>

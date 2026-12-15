@@ -1,5 +1,5 @@
 
-import {Maximize2Icon, Minimize2Icon} from "lucide-react"
+import {Maximize2Icon, Minimize2Icon, Minus, Plus, X} from "lucide-react"
 import type {useChatPanel} from "../parts/panel.js"
 
 export function ChatHeader({panel}: {panel: ReturnType<typeof useChatPanel>}) {
@@ -23,7 +23,7 @@ export function ChatHeader({panel}: {panel: ReturnType<typeof useChatPanel>}) {
 					title="Exit full screen"
 					aria-label="Exit full screen"
 					onClick={() => setPanelFullscreen(false)}>
-					<Minimize2Icon size={16} />
+					<Minimize2Icon size={14} />
 				</button>
 				: <button
 					type="button"
@@ -33,16 +33,16 @@ export function ChatHeader({panel}: {panel: ReturnType<typeof useChatPanel>}) {
 						setPanelMinimized(false)
 						setPanelFullscreen(true)
 					}}>
-					<Maximize2Icon size={16} />
+					<Maximize2Icon size={14} />
 				</button>}
 
 			{!fullscreen && <button
 				type="button"
 				title={minimized ? "Restore" : "Minimize"}
 				onClick={() => setPanelMinimized(!minimized)}>
-				{minimized ? "+" : "−"}
+				{minimized ? <Plus size={14} /> : <Minus size={14} />}
 			</button>}
-			<button type="button" title="Close" onClick={close}>×</button>
+			<button type="button" title="Close" onClick={close}><X size={14} /></button>
 		</div>
 	</header>
 }
