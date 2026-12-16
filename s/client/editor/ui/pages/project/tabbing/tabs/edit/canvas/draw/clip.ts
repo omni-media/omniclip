@@ -8,6 +8,21 @@ import {Idx} from "../../../../../../../logic/parts/index.js"
 
 export type TimelineClipBox = ClipBox
 
+let gapPattern: CanvasPattern | undefined
+
+function createGapPattern(ctx: CanvasRenderingContext2D) {
+	const tile = new OffscreenCanvas(8, 8)
+	const stripes = tile.getContext("2d")!
+	stripes.strokeStyle = styles.gapStripe
+	stripes.lineWidth = 3
+	for (const x of [0, 8, 16]) {
+		stripes.moveTo(x, 0)
+		stripes.lineTo(x - 8, 8)
+	}
+	stripes.stroke()
+	return ctx.createPattern(tile, "repeat")!
+}
+
 function roundedRect(
 	ctx: CanvasRenderingContext2D,
 	x: number,
@@ -22,11 +37,12 @@ function roundedRect(
 
 function itemColor(kind: Kind) {
 	switch (kind) {
-		case Kind.Video: return "#34527a"
-		case Kind.Clip: return "#34527a"
-		case Kind.Audio: return "#1b6937"
-		case Kind.Image: return "#765c2d"
-		case Kind.Text: return "#5c3b91"
+		case Kind.Video: return "#34588a"
+		case Kind.Clip: return "#34588a"
+		case Kind.Audio: return "#175d48"
+		case Kind.Image: return "#79532e"
+		case Kind.Text: return "#674199"
+		case Kind.Caption: return "#51487c"
 		case Kind.Transition: return "#7b4d22"
 		case Kind.Gap: return styles.gapFill
 		default: return "#555b65"
@@ -49,14 +65,15 @@ function drawLabel(
 	labelHeight: number,
 	color: string,
 	label = clip.label,
+	overlay = false,
 ) {
 	const ctx = canvas.ctx
 
-	ctx.fillStyle = color
-	ctx.fillRect(clip.x, clip.y, clip.width, labelHeight)
+	ctx.font = "12px Inter, sans-serif"
+	ctx.fillStyle = overlay ? "rgba(0, 0, 0, 0.55)" : color
+	ctx.fillRect(clip.x, clip.y, overlay ? Math.min(clip.width, ctx.measureText(label).width + metrics.labelInsetX * 2) : clip.width, labelHeight)
 
 	ctx.fillStyle = styles.clipLabelText
-	ctx.font = "12px sans-serif"
 	ctx.textBaseline = "middle"
 	ctx.shadowColor = styles.clipLabelShadow
 	ctx.shadowBlur = 2
@@ -88,14 +105,14 @@ function drawOutline(
 ) {
 	const ctx = canvas.ctx
 	const selected = canvas.selectedItemId() === clip.itemId
-	roundedRect(
-		ctx,
-		clip.x,
-		clip.y,
-		clip.width,
-		clip.height,
-		metrics.clipRadius
-	)
+	const inset = selected ? Math.min(1, clip.width / 4) : 0
+	roundedRect(ctx, clip.x + inset, clip.y + inset,
+		clip.width - inset * 2, clip.height - inset * 2, metrics.clipRadius - inset)
+	if (selected) {
+		ctx.lineWidth = 3
+		ctx.strokeStyle = "rgba(0, 0, 0, 0.5)"
+		ctx.stroke()
+	}
 	ctx.lineWidth = selected ? 2 : 1
 	ctx.strokeStyle = selected
 		? styles.selectedStroke
@@ -119,6 +136,11 @@ function drawDisabledOverlay(ctx: CanvasRenderingContext2D, clip: TimelineClipBo
 export function drawClip(canvas: TimelineCanvas, clip: TimelineClipBox) {
 	if (Idx.isStructKind(clip.kind))
 		return
+
+	if (clip.kind === Kind.Gap) {
+		const inset = Math.min(1, clip.width / 4)
+		clip = {...clip, x: clip.x + inset, width: clip.width - 2 * inset}
+	}
 
 	const ctx = canvas.ctx
 	const color = clip.color ?? itemColor(clip.kind)
@@ -158,19 +180,19 @@ export function drawClip(canvas: TimelineCanvas, clip: TimelineClipBox) {
 		ctx.fillStyle = "rgba(0, 0, 0, 0.35)"
 		ctx.fillRect(contentBox.x, contentBox.y, contentBox.width, contentBox.height)
 		ctx.fillStyle = "#f0a5a5"
-		ctx.font = "12px sans-serif"
+		ctx.font = "12px Inter, sans-serif"
 		ctx.textBaseline = "middle"
 		ctx.fillText(`Missing media: ${item.label ?? "file"}`, contentBox.x + metrics.labelInsetX, contentBox.y + contentBox.height / 2)
 	}
 	else if (clip.kind === Kind.Video)
-		canvas.filmstrips.draw(ctx, contentBox)
+		canvas.filmstrips.draw(ctx, {...clip, height: Math.max(0, clip.height - 3)})
 
 	else if (clip.kind === Kind.Audio)
 		canvas.waveforms.draw(ctx, contentBox)
 
 	else if (clip.kind === Kind.Clip) {
 		const filmstripHeight = contentBox.height * 0.65
-		canvas.filmstrips.draw(ctx, {...contentBox, height: filmstripHeight})
+		canvas.filmstrips.draw(ctx, {...clip, height: labelHeight + filmstripHeight})
 		canvas.waveforms.draw(ctx, {
 			...contentBox,
 			y: contentBox.y + filmstripHeight,
@@ -178,14 +200,19 @@ export function drawClip(canvas: TimelineCanvas, clip: TimelineClipBox) {
 		})
 	}
 
-	if (clip.kind !== Kind.Gap)
-		drawLabel(canvas, clip, labelHeight, color)
+	if (clip.kind === Kind.Gap) {
+		gapPattern ??= createGapPattern(ctx)
+		ctx.fillStyle = gapPattern
+		ctx.fillRect(clip.x, clip.y, clip.width, clip.height)
+	}
+	else
+		drawLabel(canvas, clip, labelHeight, color, clip.label, !missing && (clip.kind === Kind.Video || clip.kind === Kind.Clip))
 	ctx.restore()
 
 	if (itemDisabled(canvas, clip.itemId))
 		drawDisabledOverlay(ctx, clip)
 
-	drawOutline(canvas, clip)
+	drawOutline(canvas, clip, clip.kind === Kind.Gap ? styles.gapBorder : styles.trackBorder)
 }
 
 function drawDragPreview(

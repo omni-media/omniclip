@@ -9,12 +9,11 @@ export const selectTool = tool("select", (session) => {
 	const dragger = new Dragger()
 	const trimmer = new Trimmer()
 	const roller = new Roller()
-	let scrubbing = false
 
 	return {
 		pointerdown: ({clip, inRuler, time, point, event}) => {
 			if (inRuler) {
-				scrubbing = true
+				session.canvas.scrubbing = true
 				session.seekPlayhead(time)
 				dragger.cancel(session)
 				return
@@ -52,7 +51,7 @@ export const selectTool = tool("select", (session) => {
 		},
 
 		pointermove: ({clip, point, time}) => {
-			if (scrubbing) {
+			if (session.canvas.scrubbing) {
 				session.seekPlayhead(time)
 				return
 			}
@@ -74,8 +73,9 @@ export const selectTool = tool("select", (session) => {
 		},
 
 		pointerup: () => {
-			if (scrubbing) {
-				scrubbing = false
+			if (session.canvas.scrubbing) {
+				session.canvas.scrubbing = false
+				session.canvas.scheduleDraw()
 				return
 			}
 
@@ -86,6 +86,7 @@ export const selectTool = tool("select", (session) => {
 		},
 
 		pointerleave: () => {
+			session.canvas.scrubbing = false
 			roller.cancel(session)
 			trimmer.cancel(session)
 			dragger.cancel(session)

@@ -58,7 +58,7 @@ export class TimelineFilmstrips {
 			ctx.drawImage(tile.canvas as CanvasImageSource, x, box.y, width, box.height)
 		}
 
-		ctx.fillStyle = "rgba(0, 0, 0, 0.18)"
+		ctx.fillStyle = "rgba(0, 0, 0, 0.08)"
 		ctx.fillRect(box.x, box.y, box.width, box.height)
 		ctx.restore()
 	}

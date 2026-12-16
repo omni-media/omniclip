@@ -45,6 +45,7 @@ export class TimelineCanvas {
 	#tags?: Tags
 
 	#raf = 0
+	scrubbing = false
 
 	$previews = {
 		blade: signal<{time: Ms, clipId: Id} | null>(null)

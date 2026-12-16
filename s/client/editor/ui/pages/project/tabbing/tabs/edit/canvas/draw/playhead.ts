@@ -1,6 +1,7 @@
 
 import {metrics, styles} from "./styles.js"
 import type {TimelineCanvas} from "../canvas.js"
+import {formatTime} from "../../../../utils/format-time.js"
 
 const headHeight = 13
 const headBottomGap = 1
@@ -29,7 +30,7 @@ function drawHead(canvas: TimelineCanvas, x: number) {
 	const right = x + width / 2
 	const shoulderY = y + height - 4
 
-	canvas.ctx.strokeStyle = styles.playhead
+	canvas.ctx.fillStyle = styles.playhead
 	canvas.ctx.lineWidth = 1.5
 	canvas.ctx.beginPath()
 	canvas.ctx.moveTo(left + radius, y)
@@ -43,7 +44,22 @@ function drawHead(canvas: TimelineCanvas, x: number) {
 	canvas.ctx.lineTo(left, y + radius)
 	canvas.ctx.quadraticCurveTo(left, y, left + radius, y)
 	canvas.ctx.closePath()
-	canvas.ctx.stroke()
+	canvas.ctx.fill()
+}
+
+function drawTimestamp(canvas: TimelineCanvas, x: number) {
+	const {ctx, viewport} = canvas
+	const label = formatTime(canvas.deps.session.$playhead(), {milliseconds: true})
+	ctx.font = "600 11px Inter, sans-serif"
+	const width = ctx.measureText(label).width + 12
+	const left = Math.max(viewport.scrollLeft, Math.min(x - width / 2, viewport.scrollLeft + canvas.width - width))
+	ctx.fillStyle = styles.playhead
+	ctx.beginPath()
+	ctx.roundRect(left, 0, width, 16, 5)
+	ctx.fill()
+	ctx.fillStyle = styles.background
+	ctx.textBaseline = "middle"
+	ctx.fillText(label, left + 6, 8)
 }
 
 export function drawPlayhead(canvas: TimelineCanvas) {
@@ -56,5 +72,7 @@ export function drawPlayhead(canvas: TimelineCanvas) {
 	const x = canvas.playheadX()
 	drawLine(canvas, x, styles.playhead, 2, metrics.rulerHeight - headBottomGap - 1)
 	drawHead(canvas, x)
+	if (canvas.scrubbing)
+		drawTimestamp(canvas, x)
 }
 

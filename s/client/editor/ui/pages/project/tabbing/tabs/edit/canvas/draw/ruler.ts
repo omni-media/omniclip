@@ -7,8 +7,8 @@ import {formatTime} from "../../../../utils/format-time.js"
 import {tickSteps} from "../../views/ruler/parts/constants.js"
 
 const labelY = 12
-const labelInsetX = 12
-const majorTick = {y: 14, height: 14}
+const labelInsetX = 7
+const majorTick = {y: 17, height: 11}
 const mediumTick = {y: 22, height: 6}
 const minorTick = {y: 24, height: 4}
 
@@ -28,7 +28,7 @@ export function drawRuler(canvas: TimelineCanvas) {
 	canvas.ctx.fillStyle = styles.rulerBackground
 	canvas.ctx.fillRect(0, 0, canvas.width, metrics.rulerHeight)
 
-	canvas.ctx.font = "11px sans-serif"
+	canvas.ctx.font = "500 11px Inter, sans-serif"
 	canvas.ctx.textBaseline = "middle"
 
 	for (let step = startStep; step <= endStep; step += 1) {
