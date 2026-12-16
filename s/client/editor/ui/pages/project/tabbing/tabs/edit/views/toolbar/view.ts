@@ -86,9 +86,9 @@ export const Toolbar = shadow((context: EditorContext) => {
 			<div class="toolbar-section left">
 				<div class="button-group">
 					<wa-dropdown
-						class="tool-picker"
-						placement="bottom-start"
-						distance="5"
+						class="tool-picker editor-menu"
+						placement="top-start"
+						distance="8"
 						@wa-select=${selectTool}
 					>
 						<button
@@ -108,13 +108,13 @@ export const Toolbar = shadow((context: EditorContext) => {
 								?data-active=${tool.id === activeTool.id}
 							>
 								<wa-icon slot="icon" name=${tool.icon}></wa-icon>
-								${tool.label} Tool
+								${tool.label}
 								<kbd slot="details">${shortcutLabel(tool.id)}</kbd>
 							</wa-dropdown-item>
 						`)}
 					</wa-dropdown>
 				</div>
-				<div class="button-group">
+				<div class="button-group history">
 					<button @click=${context.undo} ?disabled=${context.strata.edit.undoable === 0}>
 						${undoSvg}
 					</button>

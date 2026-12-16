@@ -91,7 +91,7 @@ export const TimelineContextMenu = shadow((context: EditorContext) => {
 	}
 
 	return html`
-		<wa-dropdown placement="bottom-start" size="small" @wa-select=${runAction}>
+		<wa-dropdown class="editor-menu" placement="bottom-start" size="small" @wa-select=${runAction}>
 			<button slot="trigger" aria-label="Timeline item actions"></button>
 			<small>${container ? "Container" : "Clip"} actions</small>
 			<wa-dropdown-item value="toggle">

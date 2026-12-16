@@ -21,8 +21,8 @@ export default css`@layer view {
 	top: 0.19em;
 	left: 0;
 	height: 0.36em;
-	background: #505050;
-	border-radius: 2px;
+	background: #39393e;
+	border-radius: 1em;
 	cursor: grab;
 }
 
@@ -31,7 +31,7 @@ export default css`@layer view {
 }
 
 .timeline-scrollbar-thumb:hover {
-	background: #686868;
+	background: #55555b;
 }
 
 .timeline-scrollbar-thumb:active {
