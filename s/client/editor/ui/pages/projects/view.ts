@@ -14,6 +14,8 @@ import {ProjectDetailsDrawer} from './renderers/drawer.js'
 import exportSvg from '../../icons/gravity-ui/export.svg.js'
 import {loadProjectPreviews, sortLabels, SortMode, ViewMode} from './constants.js'
 
+import "@awesome.me/webawesome/dist/components/icon/icon.js"
+
 export const ProjectsPage = (router: AppRouter) => shadow(() => {
 	useName('projects')
 	useCss(themeCss, styleCss)
@@ -38,7 +40,7 @@ export const ProjectsPage = (router: AppRouter) => shadow(() => {
 	return spinner(projects(), projects => {
 		const featuredProject = [...projects].sort((a, b) => b.editedRank - a.editedRank)[0]
 		const filteredProjects = projects
-			.filter(project => project.title.toLowerCase().includes(search().trim().toLowerCase()))
+			.filter(project => `${project.title} ${project.id}`.toLowerCase().includes(search().trim().toLowerCase()))
 			.sort((a, b) => {
 				switch (sort()) {
 					case 'name':
@@ -65,15 +67,15 @@ export const ProjectsPage = (router: AppRouter) => shadow(() => {
 					</label>
 
 					<div class="controls">
-						<button class="topbar-button" type="button">${exportSvg}<span>Import</span></button>
-						<button class="topbar-button primary" type="button" @click=${createProject}>
+						<button class="topbar-button" type="button" disabled title="Import unavailable">${exportSvg}<span>Import</span></button>
+						<button class="topbar-button primary" aria-label="New project" type="button" @click=${createProject}>
 							${addSvg}<span>New project</span>
 						</button>
 					</div>
 				</header>
 
 				<main class="hub-content">
-					${featuredProject ? FeaturedProject(featuredProject, openProject, openDetails) : null}
+					${featuredProject && !search().trim() ? FeaturedProject(featuredProject, openProject, openDetails) : null}
 
 					<section class="project-library">
 						<header class="section-header">
@@ -95,8 +97,8 @@ export const ProjectsPage = (router: AppRouter) => shadow(() => {
 								</label>
 
 								<div class="view-toggle">
-									<button title="Grid view" ?data-active=${viewMode() === 'grid'} @click=${() => viewMode('grid')}>▦</button>
-									<button title="List view" ?data-active=${viewMode() === 'list'} @click=${() => viewMode('list')}>☷</button>
+									<button title="Grid view" ?data-active=${viewMode() === 'grid'} @click=${() => viewMode('grid')}><wa-icon name="table-cells-large"></wa-icon></button>
+									<button title="List view" ?data-active=${viewMode() === 'list'} @click=${() => viewMode('list')}><wa-icon name="list"></wa-icon></button>
 								</div>
 							</div>
 						</header>
@@ -105,8 +107,8 @@ export const ProjectsPage = (router: AppRouter) => shadow(() => {
 							? ProjectGrid(filteredProjects, openProject, openDetails, viewMode())
 							: html`
 								<section class="empty-state">
-									<h2>No projects found</h2>
-									<p>Create a new project or try a different search.</p>
+									<h2>${projects.length ? "No matching projects" : "No projects yet"}</h2>
+									<p>${projects.length ? "Try another name or project ID." : "Create a project to start editing."}</p>
 								</section>
 							`}
 					</section>

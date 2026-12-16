@@ -7,7 +7,7 @@ export type SortMode = 'recent' | 'name' | 'duration'
 export type ViewMode = 'grid' | 'list'
 
 export const sortLabels: Record<SortMode, string> = {
-	recent: 'Last Modified',
+	recent: 'Last modified',
 	name: 'Name',
 	duration: 'Duration'
 }
@@ -15,7 +15,6 @@ export const sortLabels: Record<SortMode, string> = {
 export type ProjectPreview = {
 	id: string
 	title: string
-	thumbnail: string
 	duration: string
 	durationSeconds: number
 	resolution: string
@@ -23,29 +22,18 @@ export type ProjectPreview = {
 	fps: string
 	edited: string
 	editedRank: number
-	timeline: number[]
 	tags: string[]
 	description: string
 }
 
-const fallbackThumbnails = [
-	'/assets/demo2.png',
-	'/assets/demo1.png',
-	'/assets/landingpage1.png',
-	'/assets/background.png',
-	'/assets/omnistudio.png',
-	'/assets/landingpage.png'
-]
-
 export async function loadProjectPreviews() {
 	return (await Strata.loadProjects())
 		.filter(project => project.state.edit.present.timeline.items.length > 0)
-		.map((project, index) => deriveProjectPreview(project, index))
+		.map(deriveProjectPreview)
 }
 
 function deriveProjectPreview(
 	project: Awaited<ReturnType<typeof Strata.loadProjects>>[number],
-	index: number,
 ): ProjectPreview {
 	const {id, state} = project
 	const {timeline, outliner} = state.edit.present
@@ -55,8 +43,7 @@ function deriveProjectPreview(
 	return {
 		id,
 		tags,
-		title: titleFromId(id),
-		thumbnail: fallbackThumbnails[index % fallbackThumbnails.length],
+		title: /^[a-f0-9]{32}$/i.test(id) ? `Project ${id.slice(0, 6).toUpperCase()}` : titleFromId(id),
 		duration: formatDuration(durationSeconds),
 		durationSeconds,
 		resolution: state.settings.resolution,
@@ -64,8 +51,7 @@ function deriveProjectPreview(
 		fps: `${state.settings.timebase}fps`,
 		edited: formatRelativeEdit(state.updatedAt),
 		editedRank: state.updatedAt ?? 0,
-		timeline: deriveTimelineStrip(timeline.items.length),
-		description: `${timeline.items.length} timeline items in a local Omniclip project.`
+		description: `${timeline.items.length} timeline item${timeline.items.length === 1 ? '' : 's'}`
 	}
 }
 
@@ -87,14 +73,8 @@ function formatRelativeEdit(updatedAt: number) {
 	if (elapsedSeconds < week)
 		return `Edited ${Math.floor(elapsedSeconds / day)} days ago`
 
-	return `Edited ${Math.floor(elapsedSeconds / week)} weeks ago`
-}
-
-function deriveTimelineStrip(count: number) {
-	return Array.from({length: 12}, (_, index) => {
-		const seed = ((count + 3) * (index + 5)) % 19
-		return 7 + seed
-	})
+	const weeks = Math.floor(elapsedSeconds / week)
+	return weeks === 1 ? 'Edited last week' : `Edited ${weeks} weeks ago`
 }
 
 export function titleFromId(id: string) {

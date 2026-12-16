@@ -1,8 +1,8 @@
 
 import {html} from "lit"
 
+import {ProjectCover} from "./cover.js"
 import {ProjectPreview} from "../constants.js"
-import {TimelineStrip} from "./timeline.js"
 
 export function ProjectCard(
 	project: ProjectPreview,
@@ -11,14 +11,15 @@ export function ProjectCard(
 ) {
 	return html`
 		<article class="project-card" @click=${() => openProject(project.id)}>
-			<div class="thumbnail" style="background-image: url('${project.thumbnail}')">
+			<div class="thumbnail">
+				${ProjectCover(project.id)}
 				<span class="duration">${project.duration}</span>
-				<button class="overflow" title="Project details" @click=${(event: Event) => openDetails(event, project.id)}>•••</button>
+				<button class="overflow" title="Project details" @click=${(event: Event) => openDetails(event, project.id)}><wa-icon name="ellipsis"></wa-icon></button>
 			</div>
 
 			<div class="project-body">
 				<div class="project-title">
-					<h2>${project.title}</h2>
+					<h2><button class="open-card" title=${project.title}>${project.title}</button></h2>
 				</div>
 
 				<div class="metadata">
@@ -28,7 +29,6 @@ export function ProjectCard(
 				</div>
 
 				<div class="edited">${project.edited}</div>
-				${TimelineStrip(project.timeline)}
 			</div>
 		</article>
 	`

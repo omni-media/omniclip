@@ -1,5 +1,6 @@
 import {html} from "lit"
 
+import {ProjectCover} from "./cover.js"
 import {ProjectPreview} from "../constants.js"
 import playSvg from "../../../icons/gravity-ui/play.svg.js"
 import infoSvg from "../../../icons/gravity-ui/circle-info.svg.js"
@@ -11,7 +12,7 @@ export function FeaturedProject(
 ) {
 	return html`
 		<section class="featured-project">
-			<img class="featured-thumbnail" src=${project.thumbnail} alt="" />
+			${ProjectCover(project.id)}
 			<div class="featured-copy">
 				<span class="eyebrow">Continue editing</span>
 				<h1>${project.title}</h1>

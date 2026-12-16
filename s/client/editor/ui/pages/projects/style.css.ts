@@ -9,9 +9,9 @@ export default css`@layer view {
 	--accent: #c4c8cd;
 	--border: #ffffff0a;
 	--surface: #161616;
-	--muted: #858585;
+	--muted: #a0a0a0;
 	color: #d0d0d0;
-	background: #0f0f0f;
+	background: #0d0d0d;
 	font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 	text-shadow: none;
 }
@@ -23,10 +23,11 @@ export default css`@layer view {
 	width: 100%;
 	min-height: 0;
 	overflow: auto;
-	background: #0f0f0f;
+	background: #0d0d0d;
 }
 
 button, input, select { font: inherit; }
+button:disabled { opacity: 0.45; cursor: default; }
 button { color: inherit; border: 0; cursor: pointer; }
 button, a, .project-card {
 	transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
@@ -45,10 +46,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 	align-items: center;
 	gap: 1em;
 	min-height: 58px;
-	padding: 0.55em max(1em, calc((100% - 1200px) / 2));
-	padding-left: max(160px, calc((100% - 1200px) / 2));
+	padding: 0.55em max(1em, calc((100% - 1184px) / 2));
+	padding-left: max(160px, calc((100% - 1184px) / 2));
 	border-bottom: 1px solid var(--border);
-	background: #0f0f0f;
+	background: #0d0d0d;
 }
 
 .controls, .library-controls, .featured-actions,
@@ -125,7 +126,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .topbar-button.primary, .hero-button.primary, .drawer-actions .primary {
 	color: #202020;
 	border-color: transparent;
-	background: #dedede;
+	background: #ededf0;
 }
 .topbar-button.primary:hover, .hero-button.primary:hover, .drawer-actions .primary:hover {
 	background: #eee;
@@ -151,16 +152,16 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 	gap: 1.75em;
 	padding: 1em;
 	overflow: hidden;
-	border-radius: 10px;
-	background: #131313;
+	border-radius: 14px;
+	background: var(--surface);
 }
-.featured-thumbnail {
+.cover {
 	display: block;
 	width: 100%;
 	aspect-ratio: 16 / 9;
-	object-fit: cover;
+
 	border-radius: 7px;
-	background: #111;
+	background: linear-gradient(160deg, hsl(var(--hue) 44% 34%), hsl(calc(var(--hue) + 35) 70% 79%));
 }
 
 .featured-copy {
@@ -178,7 +179,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 	}
 
 	p {
-		margin-top: 0.5em;
+		margin-top: 7px;
 		color: var(--muted);
 		font-size: var(--font-size-xs);
 		line-height: 1.5;
@@ -231,7 +232,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 	small {
 		margin-left: 0.35em;
-		color: #6f7277;
+		color: #bbb;
+		background: #242424;
+		padding: 2px 6px;
+		border-radius: 6px;
 		font-size: var(--font-size-xs);
 		font-weight: 600;
 		vertical-align: middle;
@@ -274,20 +278,20 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 .project-card {
 	min-width: 0;
-	padding: 0.35em;
+	padding: 7px;
 	border: 1px solid transparent;
-	border-radius: 9px;
-	background: #131313;
+	border-radius: 12px;
+	background: var(--surface);
 	cursor: pointer;
 }
-.project-card:hover { border-color: transparent; background: #191919; }
+.project-card:hover { border-color: #ffffff14; background: #202020; }
 .thumbnail {
 	position: relative;
 	aspect-ratio: 16 / 9;
 	overflow: hidden;
 	border: 0;
 	border-radius: 8px;
-	background: #111 center / cover;
+	background: #111;
 }
 .thumbnail::after {
 	content: "";
@@ -297,7 +301,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 .duration, .overflow {
 	position: absolute;
-	top: 0.5em;
+	top: 7px;
 	z-index: 1;
 	border: 0;
 	border-radius: 5px;
@@ -305,7 +309,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 	backdrop-filter: blur(8px);
 }
 .duration {
-	left: 0.55em;
+	bottom: 7px;
+	top: auto;
+	right: 7px;
 	padding: 0.18em 0.45em;
 	color: #d7d8da;
 	font-size: calc(var(--font-size-xs) - 1px);
@@ -322,7 +328,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 .overflow:hover { background: #242424; }
 
-.project-body { padding: 0.7em 0.2em 0.15em; }
+.project-body { padding: 10px 5px 5px; }
 .project-title {
 	display: flex;
 	align-items: center;
@@ -333,7 +339,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 		overflow: hidden;
 		color: #e8e8e9;
 		font-size: var(--font-size-s);
-	font-weight: 500;
+		font-weight: 500;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
@@ -345,31 +351,16 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 	font-size: calc(var(--font-size-xs) - 1px);
 }
 .metadata span:not(:last-child)::after { margin-left: 0.35em; }
-.edited { margin-top: 0.3em; color: #64676c; font-size: calc(var(--font-size-xs) - 1px); }
+.edited { margin-top: 0.3em; color: #909090; font-size: calc(var(--font-size-xs) - 1px); }
 
-.timeline-strip {
-	display: flex;
-	align-items: end;
-	gap: 2px;
-	height: 22px;
-	margin-top: 0.6em;
-	padding: 3px;
+.open-card {
+	display: block;
+	width: 100%;
 	overflow: hidden;
-	border: 1px solid #ffffff0c;
-	border-radius: 4px;
-	background: #ffffff04;
+	text-overflow: ellipsis;
+	text-align: left;
+	background: transparent;
 }
-.timeline-strip::after {
-	content: "";
-	flex: 1 0 24px;
-	height: 4px;
-	background: #292b2f;
-}
-.clip { display: block; height: 100%; min-width: 7px; border-radius: 1px; opacity: 0.85; }
-.clip-0 { background: #50545a; }
-.clip-1 { background: #60646a; }
-.clip-2 { background: #45494e; }
-.clip-3 { background: #70747a; }
 
 .project-grid.list {
 	grid-template-columns: 1fr;
@@ -377,13 +368,13 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 	.project-card {
 		display: grid;
-		grid-template-columns: 180px minmax(0, 1fr);
+		grid-template-columns: 134px minmax(0, 1fr);
 		align-items: center;
 		gap: 0.8em;
 		padding: 0.45em;
 	}
 	.project-body { padding: 0.2em 0.6em 0.2em 0; }
-	.timeline-strip { max-width: 440px; }
+	.thumbnail::after { display: none; }
 }
 
 .empty-state {
@@ -408,13 +399,13 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 	z-index: 20;
 	display: flex;
 	justify-content: end;
-	background: #000a;
+	background: #0009;
 }
 .details-drawer {
 	width: min(420px, 100%);
 	height: 100%;
 	overflow: auto;
-	padding: 1em;
+	padding: 16px;
 	border-left: 1px solid var(--border);
 	background: #111;
 	box-shadow: -18px 0 46px #0009;
@@ -438,13 +429,6 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 	font-size: var(--font-size-l);
 }
 .close:hover { color: white; background: #ffffff12; }
-.drawer-thumbnail {
-	aspect-ratio: 16 / 9;
-	border: 1px solid var(--border);
-	border-radius: 9px;
-	background-position: center;
-	background-size: cover;
-}
 .drawer-summary {
 	margin-top: 1em;
 
@@ -455,22 +439,23 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 	display: grid;
 	gap: 0.55em;
 	margin-top: 1em;
-	padding: 1em 0;
-	border-block: 1px solid #ffffff0d;
+	padding: 14px;
+	background: var(--surface);
+	border-radius: 10px;
 
 	div {
 		display: grid;
-		grid-template-columns: 7em minmax(0, 1fr);
+		grid-template-columns: auto minmax(0, 1fr);
 		gap: 0.75em;
 		font-size: var(--font-size-xs);
 	}
 	span { color: var(--muted); }
 	strong {
-		overflow: hidden;
-		color: #d8d9db;
+		text-align: right;
+		overflow-wrap: anywhere;
+		user-select: text;
+		color: #e5e5e5;
 		font-weight: 500;
-		text-overflow: ellipsis;
-		white-space: nowrap;
 	}
 }
 .drawer-tags {
@@ -490,17 +475,16 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 .drawer-actions {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 0.5em;
-	margin-top: 1em;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	margin-top: 16px;
 
-	button {
-		border: 1px solid var(--border);
-		border-radius: 6px;
-		background: var(--surface);
-		color: #cfd0d2;
+	.primary { grid-column: 1 / -1; }
+	button:disabled {
+		opacity: 0.45;
+		cursor: not-allowed;
 	}
-	.danger { color: #ff9b9b; }
+	button:disabled:hover { background: transparent; }
 }
 
 @media (max-width: 1050px) {
@@ -524,8 +508,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 		grid-template-columns: minmax(0, 1fr) auto;
 		gap: 0.5em;
 		padding: 0.65em;
-		padding-left: 76px;
-		background: #0f0f0f;
+		padding-left: 68px;
+		background: #0d0d0d;
 	}
 	.topbar-button.primary {
 		width: 34px;
@@ -539,7 +523,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 	.featured-copy { padding: 0.5em; }
 	.project-grid { grid-template-columns: 1fr; }
 	.project-grid.list .project-card { grid-template-columns: 105px minmax(0, 1fr); }
-	.featured-meta span:last-child { display: none; }
+	.featured-actions { flex-wrap: wrap; }
 }
 
 }`

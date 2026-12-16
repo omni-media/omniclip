@@ -1,8 +1,8 @@
 
 import {html} from "lit"
 
+import {ProjectCover} from "./cover.js"
 import {ProjectPreview} from "../constants.js"
-import binSvg from "../../../icons/gravity-ui/bin.svg.js"
 import playSvg from "../../../icons/gravity-ui/play.svg.js"
 
 export function ProjectDetailsDrawer(
@@ -24,11 +24,11 @@ export function ProjectDetailsDrawer(
 		<div class="drawer-layer" @click=${close}>
 			<aside class="details-drawer" @click=${(event: Event) => event.stopPropagation()}>
 				<header>
-					<h2>Project Details</h2>
-					<button class="close" title="Close" @click=${close}>×</button>
+					<h2>Project details</h2>
+					<button class="close" aria-label="Close" title="Close" @click=${close}><wa-icon name="xmark"></wa-icon></button>
 				</header>
 
-				<div class="drawer-thumbnail" style="background-image: url('${project.thumbnail}')"></div>
+				${ProjectCover(project.id)}
 
 				<section class="drawer-summary">
 					<h3>${project.title}</h3>
@@ -40,7 +40,8 @@ export function ProjectDetailsDrawer(
 					${DetailRow('Resolution', project.resolution)}
 					${DetailRow('Aspect ratio', project.aspectRatio)}
 					${DetailRow('Frame rate', project.fps)}
-					${DetailRow('Last edited', project.edited)}
+					${DetailRow('Last edited', project.edited.replace(/^Edited /, ''))}
+					${DetailRow('Project ID', project.id)}
 				</div>
 
 				<div class="drawer-tags">
@@ -48,12 +49,10 @@ export function ProjectDetailsDrawer(
 				</div>
 
 				<div class="drawer-actions">
-					<button class="primary" @click=${() => openProject(project.id)}>${playSvg}<span>Open</span></button>
-					<button>Rename</button>
-					<button>Duplicate</button>
-					<button>Export</button>
-					<button>Reveal in folder</button>
-					<button class="danger">${binSvg}<span>Delete</span></button>
+					<button class="primary" @click=${() => openProject(project.id)}>${playSvg}<span>Open project</span></button>
+					<button disabled title="Rename unavailable">Rename</button>
+					<button disabled title="Export unavailable">Export</button>
+					<button disabled title="Delete unavailable">Delete</button>
 				</div>
 			</aside>
 		</div>
