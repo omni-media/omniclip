@@ -14,18 +14,51 @@ export default css`@layer view {
 main {
 	display: grid;
 	justify-items: center;
-	padding: 56px 24px;
+	padding: 48px 20px;
+	grid-template-columns: minmax(0, 1fr);
 }
 
 .account-page {
 	width: min(100%, 560px);
 	display: grid;
-	gap: 24px;
+	gap: 14px;
+}
+
+main.sign-in {
+	min-height: 100svh;
+	align-items: center;
+
+	.account-page { width: min(100%, 380px); }
+}
+
+.sign-in-card {
+	padding: 32px 24px 24px;
+	border: 1px solid #ffffff0f;
+	border-radius: 14px;
+	background: #171717;
+	box-shadow: 0 0 100px #7851ea17;
+	text-align: center;
+
+	h1 { margin: 18px 0 8px; }
+
+	button.primary {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		margin-top: 24px;
+		padding: 0 10px;
+		background: white;
+		font: 500 14px Roboto, sans-serif;
+
+		img { clip-path: inset(25%); margin-left: -10px; }
+		&:hover { background: #f0f0f0; }
+	}
 }
 
 .page-heading {
 	display: grid;
-	gap: 18px;
+	gap: 14px;
 
 	a {
 		width: fit-content;
@@ -35,21 +68,21 @@ main {
 }
 
 h1 {
-	font-size: 26px;
+	font-size: 24px;
 	font-weight: 500;
 	letter-spacing: -0.03em;
 	color: #eee;
 }
 
 h2 {
-	font-size: 21px;
+	font-size: 18px;
 	font-weight: 500;
 	letter-spacing: -0.025em;
 	color: #eee;
 }
 
 p {
-	font-size: 14px;
+	font-size: 13px;
 	line-height: 1.6;
 	color: #999;
 }
@@ -57,37 +90,38 @@ p {
 .identity {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
-	padding-bottom: 24px;
-	border-bottom: 1px solid #262626;
+	gap: 12px;
+	padding-block: 4px 8px;
 
 	> div {
 		min-width: 0;
+		overflow-wrap: anywhere;
 	}
+
+	strong { font-size: 14px; font-weight: 500; color: #eee; }
 }
 
-.eyebrow {
-	color: #838383;
-	font-size: 11px;
-	font-weight: 500;
-	letter-spacing: 0.07em;
-	text-transform: uppercase;
-}
-
-.email {
-	color: #ccc;
-	overflow-wrap: anywhere;
+.avatar {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	background: #292631;
+	color: #d7ceff;
+	font-size: 14px;
+	font-weight: 600;
 }
 
 button {
-	padding: 10px 16px;
-	border: 1px solid #333;
+	padding: 8px 12px;
+	border: 0;
 	border-radius: 7px;
-	background: #202020;
+	background: #292929;
 	color: #ddd;
 	font: inherit;
-	font-size: 13px;
+	font-size: 12px;
 	font-weight: 500;
 	line-height: 1.4;
 	cursor: pointer;
@@ -99,25 +133,17 @@ button {
 
 	&.primary {
 		background: #e4e4e4;
-		border-color: #e4e4e4;
 		color: #171717;
 	}
 
 	&.primary:hover {
 		background: #fff;
-		border-color: #fff;
 	}
 
 	&.quiet {
+		margin-left: auto;
 		flex-shrink: 0;
-		border-color: transparent;
-		background: transparent;
-		color: #999;
-	}
-
-	&.quiet:hover {
-		color: #eee;
-		background: #202020;
+		padding: 7px 10px;
 	}
 
 	&:disabled {
@@ -133,12 +159,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
 
 a {
 	color: #bbb;
-	font-size: 14px;
-}
-
-.note {
-	font-size: 12px;
-	color: #707070;
+	font-size: 13px;
 }
 
 .error {
@@ -147,95 +168,84 @@ a {
 
 .plan-card {
 	display: grid;
-	gap: 20px;
-	padding: 28px;
-	border: 1px solid #2b2b2b;
+	gap: 16px;
+	padding: 22px;
+	border: 1px solid #ffffff0d;
 	border-radius: 12px;
-	background: #171717;
+	background: radial-gradient(ellipse at top left, #8761ee1c, transparent 65%), #171717;
+}
+
+.plan-heading, .plan-heading h2, .badge {
+	display: flex;
+	align-items: center;
+	gap: 8px;
 }
 
 .plan-heading {
-	display: flex;
-	align-items: center;
 	justify-content: space-between;
-	gap: 12px;
+	flex-wrap: wrap;
 
-	.eyebrow {
-		margin-bottom: 5px;
-	}
-}
-
-.plan-description {
-	margin: 0;
-	font-size: 13px;
-	line-height: 1.7;
-	color: #aaa;
+	svg { width: 20px; color: #bda7ff; }
 }
 
 .badge {
 	padding: 4px 9px;
-	border: 1px solid #3c4841;
 	border-radius: 20px;
-	color: #b0c8b8;
-	background: #202a24;
+	color: #9ee2bc;
+	background: #62dd9714;
 	font-size: 11px;
-	white-space: nowrap;
+
+	&::before {
+		content: "";
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: currentColor;
+	}
+
+	&[data-ending] { color: #f0c897; background: #e6a14c14; }
 }
 
-.plan-meta {
-	margin-top: -9px;
-	color: #949494;
-	font-size: 13px;
-}
+.plan-meta { margin-top: -10px; color: #aaa; }
+.plan-meta:empty { display: none; }
 
 .credit-balances {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
-	padding: 20px 0;
-	border-top: 1px solid #2b2b2b;
-	border-bottom: 1px solid #2b2b2b;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 14px;
+	padding-block: 16px;
+	border-block: 1px solid #ffffff10;
 
-	> div {
-		display: grid;
-		gap: 5px;
-	}
-
-	> div + div {
-		padding-left: 24px;
-		border-left: 1px solid #2b2b2b;
-	}
-
-	.credit-total {
-		grid-column: 1 / -1;
-		padding-bottom: 18px;
-		margin-bottom: 18px;
-		border-bottom: 1px solid #2b2b2b;
-	}
-
-	.credit-total + div {
-		padding-left: 0;
-		border-left: 0;
-	}
+	> div { display: grid; gap: 4px; }
 
 	strong {
 		color: #eee;
-		font-size: 34px;
+		font-size: 18px;
 		font-weight: 500;
-		line-height: 1.1;
-		letter-spacing: -0.04em;
+		line-height: 1.15;
 		font-variant-numeric: tabular-nums;
+		overflow-wrap: anywhere;
 	}
 
-	span {
-		color: #999;
-		font-size: 12px;
+	span { color: #aaa; font-size: 12px; }
+
+	.credit-total {
+		grid-column: 1 / -1;
+		display: flex;
+		align-items: baseline;
+		gap: 10px;
+
+		strong { font-size: 34px; letter-spacing: -.04em; }
+		span { flex: none; }
 	}
 }
 
 .plan-actions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 10px;
+	gap: 8px;
+
+	button { flex: 1 1 auto; }
 }
 
 .plan-price {
@@ -296,19 +306,42 @@ a {
 }
 
 .credit-details {
-	color: #999;
-	font-size: 13px;
+	background: #171717;
+	border-radius: 9px;
+	font-size: 12px;
 
 	summary {
-		width: fit-content;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 12px 14px;
+		border-radius: inherit;
 		cursor: pointer;
-		color: #b5b5b5;
+		color: #ddd;
+		font-weight: 500;
+
+		&::-webkit-details-marker { display: none; }
+		&:hover { background: #242424; }
+		&::before {
+			content: "";
+			width: 5px;
+			height: 5px;
+			border: solid #777;
+			border-width: 1px 1px 0 0;
+			transform: rotate(45deg);
+			margin-right: 4px;
+		}
+
+		svg { width: 14px; color: #aaa; }
 	}
+
+	&[open] summary::before { transform: rotate(135deg); }
+	> p { padding: 0 14px 14px; }
 
 	dl {
 		display: grid;
 		gap: 14px;
-		margin: 20px 0 14px;
+		margin: 10px 14px 14px;
 	}
 
 	dl > div {
@@ -327,23 +360,18 @@ a {
 	}
 }
 
-.credit-details p, .free-note {
+.credit-details p {
 	font-size: 12px;
 	color: #888;
 }
 
-.free-note {
-	padding-top: 20px;
-	border-top: 1px solid #262626;
-}
-
 @media (max-width: 480px) {
 	main {
-		padding: 40px 20px;
+		padding: 52px 14px;
 	}
 
 	.plan-card {
-		padding: 22px;
+		padding: 16px;
 	}
 
 	.plan-actions {

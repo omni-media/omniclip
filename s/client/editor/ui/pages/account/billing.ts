@@ -4,7 +4,9 @@ import {billing} from "@omnimedia/omniso/billing"
 
 import type {BillingAction} from "./actions.js"
 import type {BillingData, Pricing} from "./access.js"
+import sparklesSvg from "../../icons/sparkles.svg.js"
 import {formatCredits} from "../../logic/utils/credits.js"
+import infoSvg from "../../icons/gravity-ui/circle-info.svg.js"
 
 export function renderBilling({billing: data, busy, manageBilling}: {
 	billing: BillingData
@@ -25,19 +27,16 @@ export function renderBilling({billing: data, busy, manageBilling}: {
 	return html`
 		<section class="plan-card" aria-labelledby="plan-title">
 			<div class="plan-heading">
-				<div>
-					<p class="eyebrow">Cloud AI</p>
-					<h2 id="plan-title">Omniclip Pro</h2>
-				</div>
-				${status.active ? html`<span class="badge">${status.cancelAt ? "Ends soon" : "Active"}</span>` : null}
+				<h2 id="plan-title">${sparklesSvg}Omniclip Pro</h2>
+				${status.active ? html`
+					<span class="badge" ?data-ending=${!!status.cancelAt}>${status.cancelAt ? "Ends soon" : "Active"}</span>
+				` : null}
 			</div>
-			<p class="plan-description">
-				An AI editing assistant that sees and hears your footage.
-				It understands video frames, speech, music, and sound cues
-				to help you find key moments and shape your edit.
-			</p>
 			${status.active ? html`
-				<p class="plan-meta">${proPrice ? `${proPrice} / month · ` : ""}${status.cancelAt ? "Access ends" : "Renews"} ${renewal}</p>
+				<p class="plan-meta">${[
+					proPrice && `${proPrice} / month`,
+					renewal && `${status.cancelAt ? "Access ends" : "Renews"} ${renewal}`,
+				].filter(Boolean).join(" · ")}</p>
 				<div class="credit-balances" aria-label="Available credits">
 					<div class="credit-total">
 						<strong>${formatCredits(status.monthly + status.purchased)}</strong>
@@ -55,6 +54,7 @@ export function renderBilling({billing: data, busy, manageBilling}: {
 					</button>
 				</div>
 			` : html`
+				<p>Find key moments in your footage and build a rough cut with the cloud AI assistant.</p>
 				${proPrice ? html`
 					<p class="plan-price"><strong>${proPrice}</strong><span>/ month</span></p>
 				` : null}
@@ -75,7 +75,7 @@ export function renderBilling({billing: data, busy, manageBilling}: {
 			`}
 		</section>
 		<details class="credit-details">
-			<summary>How credits work</summary>
+			<summary>${infoSvg}How credits work</summary>
 			<dl>
 				<div><dt>AI usage</dt><dd>Credits depend on model usage and web searches.</dd></div>
 				<div><dt>Monthly credits</dt><dd>Reset at renewal. Unused credits don’t roll over.</dd></div>
@@ -83,7 +83,6 @@ export function renderBilling({billing: data, busy, manageBilling}: {
 			</dl>
 			<p>An AI task can make several requests. Credits closest to expiration are used first.</p>
 		</details>
-		<p class="free-note">Editing, exports, and local MCP are always free.</p>
 	`
 }
 
