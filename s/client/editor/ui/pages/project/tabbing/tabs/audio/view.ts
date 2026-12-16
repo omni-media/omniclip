@@ -5,6 +5,7 @@ import {shadow, useCss, useMount, useSignal} from "@e280/sly"
 
 import styleCss from "./style.css.js"
 import themeCss from "../../../../../../theme.css.js"
+import volumeSvg from "../../../../../icons/gravity-ui/volume.svg.js"
 import {EditorContext} from "../../../../../../context/context.js"
 import {gainFromDb, maximumGainDb, meterHeight, minimumGainDb, sliderDbFromGain} from "../mixer/utils.js"
 
@@ -60,8 +61,9 @@ export const AudioPanel = shadow((context: EditorContext) => {
 
 	return html`
 		<div class="master-row">
-			<strong>Master</strong>
-			<button class="mute" type="button" ?data-active=${muted()} @click=${toggleMute}>M</button>
+			<strong>${volumeSvg} Master</strong>
+			<button class="mute" type="button" aria-label="Mute master audio"
+				aria-pressed=${muted()} title=${muted() ? "Unmute" : "Mute"} @click=${toggleMute}>M</button>
 		</div>
 
 		<div class="meter-zone">
@@ -84,7 +86,7 @@ export const AudioPanel = shadow((context: EditorContext) => {
 					@change=${commitAudio}
 				></wa-slider>
 				<div class="meter">
-					<div class="meter-level" style=${`--level: ${meter}%`}></div>
+					<div class="meter-level" style=${`--level: ${meter}%; --zero: ${meterHeight(1)}%`}></div>
 				</div>
 				<div class="scale" aria-hidden="true">
 					${scale.map(value => html`

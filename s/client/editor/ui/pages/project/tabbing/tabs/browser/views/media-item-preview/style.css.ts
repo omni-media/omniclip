@@ -48,11 +48,11 @@ img {
 	position: absolute;
 	display: grid;
 	place-items: center;
-	width: 20px;
-	height: 20px;
+	width: 22px;
+	height: 22px;
 	padding: 0;
 	border: 0;
-	border-radius: 4px;
+	border-radius: 6px;
 	color: white;
 	font-size: 11px;
 	cursor: pointer;
@@ -73,33 +73,28 @@ img {
 	pointer-events: none;
 }
 
+.preview:is(:hover, :focus-within) > button {
+	opacity: 1;
+}
+
 .add {
 	right: 4px;
 	bottom: 4px;
-	background: rgb(35 93 184 / 92%);
+	background: #eeeef1;
+	color: #171719;
+
+	&:is(:hover, :focus-visible) {
+		background: white;
+	}
 }
 
 .remove {
 	top: 4px;
 	right: 4px;
-	background: rgb(0 0 0 / 54%);
-}
+	background: rgb(12 12 12 / 80%);
 
-.remove:hover {
-	background: rgb(190 42 42 / 90%);
-}
-
-.preview:hover > .remove {
-	opacity: 1;
-}
-
-.preview:hover > .add {
-	opacity: 0.9;
-}
-
-.add:hover,
-.add:focus-visible {
-	background: rgb(49 113 216 / 100%);
-	opacity: 1;
+	&:is(:hover, :focus-visible) {
+		background: #bd3535;
+	}
 }
 `

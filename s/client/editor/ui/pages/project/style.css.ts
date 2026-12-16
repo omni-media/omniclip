@@ -24,19 +24,29 @@ export default css`@layer view {
 	padding-left: 76px;
 }
 
+.project-actions {
+	display: none;
+}
+
+.spacer {
+	width: 1px;
+	height: 16px;
+	margin: 0 5px;
+	background: #303030;
+}
+
+.editor-actions {
+	display: flex;
+	align-items: center;
+	gap: 3px;
+}
+
 .right {
 	display: flex;
 	flex: 1;
 	justify-content: end;
 	align-items: center;
 	gap: 0.2em;
-
-	.spacer {
-		width: 1px;
-		height: 18px;
-		margin: 0 0.45em;
-		background: #333;
-	}
 
 	.assistant, .settings, .shortcuts, .export {
 
@@ -69,11 +79,10 @@ export default css`@layer view {
 	.export::part(base) {
 		padding: 0 0.45em;
 		border-radius: 0.5em;
-		color: #1d2940;
-		background: linear-gradient(135deg, #fff, #dbe5f7);
+		color: #171719;
+		background: #eeeef1;
 		font-weight: 600;
-		box-shadow: inset 0 1px 0 #fff, 0 2px 10px #b8c8e54d;
-		transition: background 160ms ease, box-shadow 160ms ease;
+		transition: background 120ms ease;
 	}
 
 	.assistant::part(base) {
@@ -96,13 +105,12 @@ export default css`@layer view {
 	}
 
 	.export:hover::part(base) {
-		color: #1d2940;
-		background: linear-gradient(135deg, #fff, #edf3ff);
-		box-shadow: inset 0 1px 0 #fff, 0 3px 14px #ceddff80;
+		color: #171719;
+		background: white;
 	}
 
 	.export:active::part(base) {
-		box-shadow: inset 0 1px 3px #0004;
+		background: #ddd;
 	}
 
 	.assistant:focus-visible::part(base),
@@ -179,15 +187,104 @@ wa-split-panel::part(divider) {
  * BIG MODE: Activated on larger screens
  */
 @media (min-width: 1024px) {
-	.project-page > header { padding-left: 160px; }
+	.project-page {
+		--panel-gap: 7px;
+		background: #050505;
+	}
+
+	.project-page > header {
+		min-height: 41px;
+		padding: var(--panel-gap) var(--panel-gap) 0 145px;
+		gap: var(--panel-gap);
+		background: transparent;
+	}
 
 	.project-page > header .tab-bar {
 		display: none;
 	}
 
+	.project-actions, .editor-actions, .right .assistant::part(base) {
+		display: flex;
+		align-items: center;
+		height: 34px;
+		padding: 4px;
+		background: #141414;
+		border-radius: 9px;
+	}
+
+	.project-actions {
+		min-width: 0;
+		gap: 2px;
+
+		button {
+			display: grid;
+			place-items: center;
+			width: 27px;
+			height: 26px;
+			border: none;
+			border-radius: 5px;
+			background: transparent;
+			color: #ccc;
+			cursor: pointer;
+
+			&:disabled {
+				opacity: 0.32;
+				cursor: default;
+			}
+
+			&:enabled:hover {
+				background: #282828;
+			}
+		}
+
+		svg {
+			width: 16px;
+			height: 16px;
+		}
+	}
+
+	.project-title {
+		margin-inline: 8px;
+		max-width: 26vw;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: var(--font-size-xs);
+		font-weight: 500;
+		color: #ddd;
+	}
+
+	.right {
+		gap: var(--panel-gap);
+
+		.assistant::part(base) {
+			padding-inline: 11px;
+			background: linear-gradient(110deg, #142033, #211b32);
+			border: 1px solid #383653;
+			transition: border-color 120ms ease, filter 120ms ease;
+		}
+
+		.assistant:hover::part(base) {
+			border-color: #595881;
+			filter: brightness(1.15);
+		}
+
+		.settings::part(base), .shortcuts::part(base), .export::part(base) {
+			height: 26px;
+			border-radius: 6px;
+			padding-inline: 9px;
+		}
+
+		.settings:hover::part(base), .shortcuts:hover::part(base) {
+			background: #242424;
+		}
+	}
+
 	.layout-grid {
 		display: flex;
 		flex-direction: column;
+		box-sizing: border-box;
+		padding: var(--panel-gap);
 		overflow: hidden;
 		height: 100%;
 		width: 100%;
@@ -195,8 +292,8 @@ wa-split-panel::part(divider) {
 
 	wa-split-panel {
 		overflow: auto;
-		--divider-width: 1px;
-		--divider-hit-area: 4px;
+		--divider-width: var(--panel-gap);
+		--divider-hit-area: var(--panel-gap);
 		--min: 200px;
 		--max: calc(100% - 200px);
 		height: 100%;
@@ -206,7 +303,7 @@ wa-split-panel::part(divider) {
 
 	wa-split-panel::part(divider) {
 		display: flex;
-		background: #101010;
+		background: transparent;
 	}
 
 	.panel {
@@ -214,6 +311,16 @@ wa-split-panel::part(divider) {
 		flex-direction: column;
 		overflow: auto;
 		position: relative;
+		border-radius: 11px;
+	}
+
+	.inspector-panel, .outliner-panel {
+		scrollbar-width: thin;
+		scrollbar-color: #39393e transparent;
+	}
+
+	.audio-panel {
+		padding: 8px;
 	}
 
 	.timeline-panel {

@@ -1,11 +1,16 @@
 
-import {html} from "lit"
+import {html, svg} from "lit"
+import {repeat} from "lit/directives/repeat.js"
+import {CanvasTextMetrics, TextStyle} from "pixi.js"
 import {isHappy} from "@e280/stz"
 import {shadow, useCss, useOnce, useSignal, useMount} from "@e280/sly"
 import {Item, Media, O, transform, type Transition} from "@omnimedia/omnitool"
 import {components as quayComponents, dom, type MediaFormat, type MediaLibrary} from "@e280/quay"
 
 import styleCss from "./style.css.js"
+import {renderSearch, searchStyles} from "../search.js"
+import {createTransitionPreviews} from "./views/transitions/previews.js"
+import {TransitionPreview} from "./views/transitions/view.js"
 import {setupMediaGroup} from "./setup.js"
 import {MediaDrag} from "./drag-drop.js"
 import {Breadcrumb} from "./views/breadcrumb.js"
@@ -28,7 +33,7 @@ import {BrowserTab, DEFAULT_TEXT_DURATION, DEFAULT_TRANSITION_DURATION, MEDIA_GR
 dom.register(quayComponents, {soft: true})
 
 export const BrowserTabPanel = shadow((context: EditorContext) => {
-	useCss(themeCss, aiSearchCss, styleCss)
+	useCss(themeCss, aiSearchCss, searchStyles, styleCss)
 
 	const onError = (error: unknown) => {
 		const message = error instanceof Error ? error.message : String(error)
@@ -41,6 +46,9 @@ export const BrowserTabPanel = shadow((context: EditorContext) => {
 	const projectDrop = mediaDrag.target(cargo.projectLibrary, projectFolder, cargo.editorLibrary)
 	const aiSearch = useOnce(() => new MediaSearch([cargo.projectLibrary, cargo.editorLibrary]))
 	useMount(() => () => aiSearch.dispose())
+
+	const previews = useOnce(() => createTransitionPreviews(context.driver.compositor.pixi.renderer))
+	useMount(() => () => previews.dispose())
 
 	const query = useSignal("")
 	const activeTab = useSignal<BrowserTab>("media")
@@ -139,10 +147,6 @@ export const BrowserTabPanel = shadow((context: EditorContext) => {
 		})
 	})
 
-	const setQuery = (event: InputEvent) => {
-		query((event.target as HTMLInputElement).value)
-	}
-
 	const setDuration = (event: InputEvent) => {
 		const next = Number((event.target as HTMLInputElement).value)
 		if (Number.isFinite(next))
@@ -165,14 +169,13 @@ export const BrowserTabPanel = shadow((context: EditorContext) => {
 				styles: preset.styles,
 			})
 
-			if (preset.relativePosition) {
-				const [width, height] = context.strata.settings.state.resolution.split("x").map(Number)
-				const [x, y] = preset.relativePosition
-				const spatial = omni.spatial(transform({
-					position: [width * x, height * y],
-				}))
-				omni.set<Item.Text>(text.id, {spatialId: spatial.id})
-			}
+			const [width, height] = context.strata.settings.state.resolution.split("x").map(Number)
+			const [x, y] = preset.relativePosition ?? [0.5, 0.5]
+			const bounds = CanvasTextMetrics.measureText(preset.content, new TextStyle(preset.styles))
+			const spatial = omni.spatial(transform({
+				position: [width * x - (preset.relativePosition ? 0 : bounds.width / 2), height * y - bounds.height / 2],
+			}))
+			omni.set<Item.Text>(text.id, {spatialId: spatial.id})
 			return text
 		})
 		if (!text) {
@@ -196,7 +199,7 @@ export const BrowserTabPanel = shadow((context: EditorContext) => {
 
 	const renderMediaTools = (scope: "project" | "all", library: MediaLibrary) => html`
 		<div class="media-toolbar">
-			<div class="search media-search" @focusin=${() => {
+			<div class="search-bar media-search" @focusin=${() => {
 				if (mediaScope() === scope) return
 				mediaScope(scope)
 				aiSearch.select(library)
@@ -251,17 +254,13 @@ export const BrowserTabPanel = shadow((context: EditorContext) => {
 	const renderTransitions = () => {
 		const selected = context.session.index.getItemMaybe<Item.Transition>(context.session.$selectedItem())
 
-		return html`
-			<div class="browser-controls">
-				<div class="search">
-					<input
-						type="search"
-						placeholder="Search transitions..."
-						.value=${query()}
-						@input=${setQuery}
-					/>
-				</div>
+		const term = query().trim().toLowerCase()
+		const matches = TRANSITIONS.filter(transition => transition.label.toLowerCase().includes(term))
 
+		return html`
+			${renderSearch("Search transitions", query(), query)}
+			<div class="browser-controls">
+				<span>${matches.length} transitions</span>
 				<label class="duration-control">
 					<span>Duration</span>
 					<input
@@ -275,12 +274,8 @@ export const BrowserTabPanel = shadow((context: EditorContext) => {
 				</label>
 			</div>
 
-			<div class="section-label">All transitions</div>
-
 			<div class="transition-grid">
-				${TRANSITIONS
-					.filter(transition => transition.label.toLowerCase().includes(query().trim().toLowerCase()))
-					.map(transition => html`
+				${repeat(matches, transition => transition.name, transition => html`
 					<button class="transition-card"
 						draggable="true"
 						?data-active=${selected?.name === transition?.name}
@@ -291,33 +286,40 @@ export const BrowserTabPanel = shadow((context: EditorContext) => {
 							if (!context.session.applyTransitionToSelection(transition.name, duration()))
 								void context.toasts.show("Select a transition or a clip next to another clip in a sequence.", "warning")
 						}}>
-						<div class="transition-preview" aria-hidden="true"></div>
+						${TransitionPreview(previews, transition)}
 						<div class="transition-name">${transition.label}</div>
-						<div class="transition-meta">${duration()} ms</div>
 					</button>
 				`)}
 			</div>
 		`
 	}
 
-	const renderText = () => html`
-		<div class="section-label">Text presets</div>
+	const renderTextPreview = ({content, styles, relativePosition}: TextPreset) => {
+		const [x, y] = relativePosition ?? [0.5, 0.5]
+		const lines = content.split("\n")
+		const size = styles.fontSize / 3
 
+		return svg`
+			<svg class="text-preview" viewBox="0 0 160 90" aria-hidden="true">
+				<text text-anchor=${relativePosition ? "start" : "middle"} dominant-baseline="central"
+					font-size=${size} font-weight=${styles.fontWeight} font-family=${styles.fontFamily ?? "inherit"}
+					fill=${styles.fill} stroke=${styles.stroke?.color ?? "none"} stroke-width=${(styles.stroke?.width ?? 0) / 3}
+					paint-order="stroke">
+					${lines.map((line, i) => svg`<tspan x=${x * 160} y=${y * 90 + (i - (lines.length - 1) / 2) * size * 1.2}>${line}</tspan>`)}
+				</text>
+			</svg>
+		`
+	}
+
+	const renderText = () => html`
+		<div class="browser-controls">Text presets</div>
 		<div class="preset-grid">
 			${TEXT_PRESETS.map(preset => html`
 				<button class="preset-card"
 					title=${preset.label}
 					@click=${() => addTextPreset(preset)}>
-					<div class="text-preview"
-						style="
-							font-size: ${Number(preset.styles.fontSize ?? 48) / 3}px;
-							font-weight: ${preset.styles.fontWeight ?? "600"};
-						"
-					>
-						${preset.content}
-					</div>
+					${renderTextPreview(preset)}
 					<div class="transition-name">${preset.label}</div>
-					<div class="transition-meta">${DEFAULT_TEXT_DURATION / 1000}s text</div>
 				</button>
 			`)}
 		</div>
