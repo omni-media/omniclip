@@ -1,6 +1,10 @@
 import {css} from "lit"
 
 export default css`@layer view {
+@media (min-width: 1024px) {
+	.viewer-title { display: none; }
+}
+
 :host {
 	height: 100%;
 }
@@ -11,7 +15,9 @@ export default css`@layer view {
 	flex-direction: column;
 	justify-content: space-between;
 	align-items: center;
-	background: #111;
+	background: #131313;
+	--viewer-panel: #1c1c1c;
+	--viewer-shadow: 0 2px 8px #0004;
 	overflow: hidden;
 }
 
@@ -21,8 +27,8 @@ export default css`@layer view {
 	align-items: center;
 	justify-content: space-between;
 	width: 100%;
-	min-height: 36px;
-	padding: 0 0.9em;
+	min-height: 40px;
+	padding: 6px 8px;
 	color: #aaa;
 	font-size: var(--font-size-xs);
 }
@@ -34,46 +40,52 @@ export default css`@layer view {
 }
 
 .viewer-actions {
-	gap: 0.7em;
+	gap: 8px;
+	padding: 2px 3px 2px 10px;
+	background: var(--viewer-panel);
+	border-radius: 8px;
+	box-shadow: var(--viewer-shadow);
 }
 
 .viewer-title {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
 	color: #d3d3d3;
 	font-size: var(--font-size-xs);
 	font-weight: 600;
 }
 
 .viewer-meta {
-	color: #8f8f8f;
+	color: #aaa;
 	font-variant-numeric: tabular-nums;
 }
 
 .viewer-zoom-dropdown::part(menu) {
-	min-width: 140px;
-	padding: 6px;
-	color: #d3d3d3;
-	background: #151515;
-	border: none;
-	border-radius: 7px;
-	box-shadow: 0 0.6em 1.8em #000a;
-	font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+	padding: 10px;
+	color: #eee;
+	background: var(--viewer-panel);
+	border: 1px solid #303034;
+	border-radius: 11px;
+	box-shadow: 0 8px 24px #0008;
 	text-shadow: none;
 }
 
 .viewer-zoom-menu {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
+	display: grid;
+	gap: 12px;
+	width: min(250px, 72vw);
+	font-size: var(--font-size-xs);
+	font-variant-numeric: tabular-nums;
 }
 
 .viewer-zoom-menu-title {
-	padding: 4px 8px 0;
-	font-size: calc(var(--font-size-xs) - 1px);
+	display: flex;
+	justify-content: space-between;
+	padding-inline: 3px;
 	font-weight: 500;
-	color: #8f8f8f;
-	font-variant-numeric: tabular-nums;
-	text-transform: uppercase;
-	letter-spacing: 0.02em;
+
+	span { color: #bcbcc4; }
 }
 
 .viewer-zoom-slider {
@@ -89,12 +101,12 @@ export default css`@layer view {
 
 .viewer-zoom-slider::part(track) {
 	border-radius: 99px;
-	background: #292929;
+	background: #38383c;
 }
 
 .viewer-zoom-slider::part(indicator) {
 	border-radius: 99px;
-	background: #777;
+	background: #aaa;
 }
 
 .viewer-zoom-slider::part(thumb) {
@@ -110,39 +122,35 @@ export default css`@layer view {
 }
 
 .viewer-zoom-presets {
-	display: flex;
-	flex-direction: column;
-	gap: 0.2em;
-}
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 3px;
 
-.viewer-zoom-presets wa-dropdown-item {
-	padding: 7px 8px;
-	border-radius: 5px;
-	color: #d3d3d3;
-	font-size: var(--font-size-xs);
-	line-height: 1.2;
-	transition: background 140ms ease;
-}
+	wa-dropdown-item {
+		justify-content: center;
+		padding: 7px 0;
+		border-radius: 6px;
+		background: #27272b;
+		color: #ccc;
+		font-size: var(--font-size-xs);
+		text-align: center;
 
-.viewer-zoom-presets wa-dropdown-item:hover {
-	background: #2d2d2d;
-}
-
-.viewer-zoom-presets wa-dropdown-item::part(label) {
-	font-weight: 500;
-}
-
-.viewer-zoom-presets wa-dropdown-item::part(details) {
-	color: #8f8f8f;
-	font-variant-numeric: tabular-nums;
+		&:hover { background: #37373c; }
+		&[data-active] {
+			background: #eeeef1;
+			color: #171719;
+		}
+	}
 }
 
 .viewer-zoom-trigger::part(base) {
-	height: 2em;
-	color: #9a9a9a;
-	background: transparent;
+	height: 28px;
+	padding-inline: 10px;
+	color: #ddd;
+	background: var(--viewer-panel);
+	box-shadow: var(--viewer-shadow);
 	border: none;
-	border-radius: 0.18em;
+	border-radius: 8px;
 	font-variant-numeric: tabular-nums;
 }
 
@@ -169,7 +177,7 @@ export default css`@layer view {
 	color: #9a9a9a;
 	background: transparent;
 	border: none;
-	border-radius: 0.18em;
+	border-radius: 6px;
 	cursor: pointer;
 }
 

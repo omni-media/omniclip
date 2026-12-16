@@ -75,12 +75,13 @@ export const TimelineViewport = shadow((context: EditorContext) => {
 						class=viewer-zoom-dropdown
 						placement="bottom-start"
 						distance="8"
-						skidding="-6"
+						skidding="0"
 						@wa-select=${selectZoomPreset}
 					>
 						<wa-button
 							slot="trigger"
 							class=viewer-zoom-trigger
+							aria-label="Viewer zoom, ${viewerZoomPercent}%"
 							size="small"
 							variant="neutral"
 							appearance="filled-outlined"
@@ -89,9 +90,13 @@ export const TimelineViewport = shadow((context: EditorContext) => {
 							${viewerZoomPercent}%
 						</wa-button>
 						<div class=viewer-zoom-menu>
-							<div class=viewer-zoom-menu-title>Viewer Zoom</div>
+							<div class=viewer-zoom-menu-title>
+								Viewer zoom
+								<span>${viewerZoomPercent}%</span>
+							</div>
 							<wa-slider
 								class=viewer-zoom-slider
+								aria-label="Viewer zoom"
 								size="small"
 								min=${minViewerZoom}
 								max=${maxViewerZoom}
@@ -101,10 +106,11 @@ export const TimelineViewport = shadow((context: EditorContext) => {
 							></wa-slider>
 							<div class=viewer-zoom-presets>
 								<wa-dropdown-item value="fit">Fit</wa-dropdown-item>
-								<wa-dropdown-item value="0.5">50%</wa-dropdown-item>
-								<wa-dropdown-item value="1">100%</wa-dropdown-item>
-								<wa-dropdown-item value="1.5">150%</wa-dropdown-item>
-								<wa-dropdown-item value="2">200%</wa-dropdown-item>
+								${[50, 100, 150, 200].map(percent => html`
+									<wa-dropdown-item value=${percent / 100} ?data-active=${viewerZoomPercent === percent}>
+										${percent}%
+									</wa-dropdown-item>
+								`)}
 							</div>
 						</div>
 					</wa-dropdown>

@@ -3,18 +3,21 @@ import {html} from "lit"
 import {shadow, useCss, useMount, useOnce, useShadow} from "@e280/sly"
 
 import styleCss from "./style.css.js"
+import voiceoverCss from "../style.css.js"
 import {Recorder} from "./parts/recorder.js"
+import themeCss from "../../../../../../../../../../theme.css.js"
+import panelCss from "../../../../../../../../../css/panel.css.js"
 import {renderRecorderBody, renderRecorderFooter} from "./renderers.js"
 import type {EditorContext} from "../../../../../../../../../../context/context.js"
 
+import "@awesome.me/webawesome/dist/components/switch/switch.js"
 import "@awesome.me/webawesome/dist/components/button/button.js"
 import "@awesome.me/webawesome/dist/components/option/option.js"
 import "@awesome.me/webawesome/dist/components/select/select.js"
 import "@awesome.me/webawesome/dist/components/popover/popover.js"
-import "@awesome.me/webawesome/dist/components/checkbox/checkbox.js"
 
 export const VoiceRecorder = shadow((context: EditorContext) => {
-	useCss(styleCss)
+	useCss(themeCss, panelCss, voiceoverCss, styleCss)
 	const root = useShadow()
 	const recorder = useOnce(() => new Recorder(context, () => close()))
 	useMount(() => () => recorder.dispose())

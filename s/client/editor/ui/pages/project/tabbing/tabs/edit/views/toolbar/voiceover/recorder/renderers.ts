@@ -16,10 +16,10 @@ function renderSettings(recorder: Recorder, selectInput: (event: Event) => void)
 			${inputs().map(device => html`<wa-option value=${device.deviceId}>${device.label}</wa-option>`)}
 			${needsPermission() ? html`<wa-option value="request-access">Allow access to list microphones…</wa-option>` : nothing}
 		</wa-select>
-		<wa-checkbox size="small" .checked=${muteTimeline()} ?disabled=${busy}
+		<wa-switch size="small" .checked=${muteTimeline()} ?disabled=${busy}
 			@change=${(event: Event) => muteTimeline((event.target as HTMLInputElement).checked)}>
 			Mute timeline audio
-		</wa-checkbox>
+		</wa-switch>
 	`
 }
 

@@ -22,12 +22,12 @@ export function renderControls(controller: AiVoiceoverController, busy: boolean)
 				.value=${voice()} ?disabled=${busy} @change=${changeVoice}>
 				${voices.map(item => html`<wa-option value=${item.id}>${item.label}</wa-option>`)}
 			</wa-select>
-			<div class="rate">
-				<span aria-hidden="true">Speed</span>
-				<wa-slider size="small" label="Speaking speed" min="0.5" max="2" step="0.05"
+			<div class="filled-slider">
+				<wa-slider size="small" aria-label="Speaking speed" min="0.5" max="2" step="0.05"
 					.value=${rate()} ?disabled=${busy} @input=${changeRate}
 					.valueFormatter=${(value: number) => `${value.toFixed(2)} times`}
 				></wa-slider>
+				<span aria-hidden="true">Speed</span>
 				<span aria-hidden="true">${rate().toFixed(2)}×</span>
 			</div>
 		</div>
