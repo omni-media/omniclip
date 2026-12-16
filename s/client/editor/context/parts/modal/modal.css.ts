@@ -1,7 +1,14 @@
 
 import {css} from "lit"
 
+
+
 export default css`
+	wa-option {
+		padding: 6px 10px 6px 3px;
+		line-height: 16px;
+	}
+
 	wa-dialog {
 		--spacing: 0.75em;
 		font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -50,7 +57,38 @@ export default css`
 		font-size: var(--font-size-xs);
 	}
 
+	wa-dialog:has(.panel-title) {
+		--spacing: 10px;
+
+		&::part(dialog) {
+			border-radius: 14px;
+		}
+
+		&::part(header), &::part(body) {
+			background: #131315;
+			border: none;
+		}
+
+		&::part(header) {
+			padding: 10px 12px 0;
+		}
+
+		.panel-title {
+			display: flex;
+			align-items: center;
+			gap: 7px;
+			font-size: 13px;
+			font-weight: 600;
+			color: #eeeef1;
+		}
+	}
+
 	wa-dialog::part(close-button__base) {
+		width: 28px;
+		height: 28px;
+		min-height: 28px;
+		padding: 0;
+		font-size: 13px;
 		color: #aaa;
 		background: transparent;
 		border: none;

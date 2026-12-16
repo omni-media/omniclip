@@ -1,8 +1,9 @@
 
 import {css, html} from 'lit'
 import {shadow, useCss} from '@e280/sly'
-import modalCss from '../../../../context/parts/modal/modal.css.js'
 
+import themeCss from "../../../../theme.css.js"
+import modalCss from '../../../../context/parts/modal/modal.css.js'
 import {ModalDefinition} from '../../../../context/parts/modal/types.js'
 
 type ConfirmModalOptions = {
@@ -22,7 +23,7 @@ export const confirmModal = ({
 }: ConfirmModalOptions): ModalDefinition<true> => ({
 	label: title,
 	render: (_, controls) => shadow(() => {
-		useCss(modalCss, css`
+		useCss(themeCss, modalCss, css`
 			:host {
 				display: block;
 				width: min(24rem, calc(100vw - 4rem));

@@ -2,17 +2,23 @@
 import {css} from "lit"
 
 export default css`
-	.modal {
-		font-family: "Poppins", ui-sans-serif, system-ui, sans-serif;
-		-webkit-font-smoothing: antialiased;
-	}
+.modal-footer {
+	margin-top: 10px;
+	padding-top: 0;
+	border: none;
+	flex-wrap: wrap;
+}
 
 	.grid {
 		display: grid;
-		grid-template-columns: 7em minmax(0, 1fr);
-		gap: 0.55em 0.75em;
+		grid-template-columns: 8em minmax(0, 1fr);
+		gap: 6px 10px;
 		align-items: stretch;
-		padding: 0.35em 0;
+		padding: 12px;
+		width: min(380px, 76vw);
+		box-sizing: border-box;
+		border-radius: 10px;
+		background: #1c1c1e;
 	}
 
 	.label {
@@ -20,16 +26,16 @@ export default css`
 		align-items: center;
 		color: #bdbdbd;
 		font-size: var(--font-size-xs);
-		font-weight: 500;
-		letter-spacing: -0.01em;
 	}
 
-	.value {
+	div.value {
 		color: #ddd;
+		padding: 3px 10px;
 		font-size: var(--font-size-xs);
 	}
 
 	.custom {
+		min-width: 0;
 		display: flex;
 		flex-direction: row;
 		align-items: center;
@@ -47,6 +53,7 @@ export default css`
 		.info {
 			display: flex;
 			align-items: center;
+			flex-wrap: wrap;
 			color: #aaa;
 		}
 
@@ -61,12 +68,10 @@ export default css`
 
 	.export > div:last-child {
 		display: flex;
+		margin-left: auto;
 		gap: 0.5em;
 	}
 
-	.export wa-button::part(base) {
-		font-family: inherit;
-	}
 
 	.export-progress {
 		min-width: 20em;

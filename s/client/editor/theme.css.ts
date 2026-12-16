@@ -1,6 +1,103 @@
 
 import {css} from "lit"
+
 export default css`@layer theme, view; @layer theme {
+
+/* Shared control styles */
+
+:host {
+	--wa-font-family-body: Inter, ui-sans-serif, system-ui, sans-serif;
+	font-family: var(--wa-font-family-body);
+	font-size: var(--font-size-xs);
+	color: #dedee1;
+	-webkit-font-smoothing: antialiased;
+}
+
+wa-select, wa-input {
+	--wa-form-control-background-color: #272729;
+	--wa-form-control-border-color: transparent;
+	--wa-form-control-border-radius: 6px;
+	--wa-form-control-height: 30px;
+}
+
+wa-select {
+	--wa-focus-ring-width: 1px;
+	--wa-focus-ring-offset: 0;
+	--wa-color-focus: #77777e;
+}
+
+wa-select::part(listbox) {
+	padding: 4px;
+	background: #202022;
+	border: 1px solid #343438;
+	border-radius: 9px;
+	box-shadow: 0 8px 24px #0006;
+}
+
+wa-option {
+	--wa-form-control-activated-color: #37373b;
+	--wa-color-neutral-fill-normal: #2c2c30;
+	--current-text-color: #fafafa;
+	border-radius: 6px;
+	padding: 6px 10px 6px 3px;
+	line-height: 16px;
+	color: #dedee1;
+}
+
+wa-option::part(checked-icon) {
+	font-size: 10px;
+}
+
+wa-select::part(combobox), wa-input::part(base) {
+	min-height: 30px;
+	padding-inline: 10px;
+}
+
+wa-select::part(display-input), wa-input::part(input),
+wa-input::part(form-control-label), wa-switch::part(label), wa-option {
+	font: inherit;
+	font-size: var(--font-size-xs);
+}
+
+wa-button::part(base) {
+	height: 30px;
+	min-height: 30px;
+	padding-inline: 12px;
+	border: 0;
+	border-radius: 7px;
+	background: #2c2c2f;
+	color: #e3e3e6;
+	font: 500 var(--font-size-xs) var(--wa-font-family-body);
+	transition: background 120ms ease;
+}
+
+wa-button:not([disabled])::part(base):hover {
+	background: #39393d;
+}
+
+wa-button.primary::part(base) {
+	background: #eeeef1;
+	color: #161619;
+	font-weight: 600;
+}
+
+wa-button.primary::part(base):hover {
+	background: white;
+}
+
+/* Shared control styles end */
+
+wa-button::part(caret),
+wa-details::part(icon),
+wa-select::part(expand-icon) {
+	scale: 0.75;
+	opacity: 0.6;
+}
+
+wa-select::part(expand-icon) {
+	color: var(--inspector-muted, #9d9d9d);
+	font-size: var(--font-size-xs);
+}
 
 * {
 	padding: 0;

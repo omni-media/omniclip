@@ -8,7 +8,6 @@ import {renderAiVoiceover} from "./renderers/body.js"
 import {AiVoiceoverController} from "./parts/voiceover.js"
 import themeCss from "../../../../../../../../../../theme.css.js"
 import {$auth} from "../../../../../../../../../logic/api/api.js"
-import panelCss from "../../../../../../../../../css/panel.css.js"
 import sliderCss from "../../../../../../../../../css/slider.css.js"
 import {cloudStore} from "../../../../../../../../../logic/api/store.js"
 import type {EditorContext} from "../../../../../../../../../../context/context.js"
@@ -25,7 +24,7 @@ import "@awesome.me/webawesome/dist/components/dropdown-item/dropdown-item.js"
 
 
 export const AiVoiceover = shadow((context: EditorContext) => {
-	useCss(themeCss, panelCss, sliderCss, voiceoverCss, styleCss)
+	useCss(themeCss, sliderCss, voiceoverCss, styleCss)
 	const root = useShadow()
 	const controller = useOnce(() => new AiVoiceoverController(context, () => { void root.querySelector("wa-popover")?.hide() }))
 	useMount(() => () => controller.dispose())

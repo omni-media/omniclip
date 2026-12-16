@@ -1,34 +1,102 @@
 import {css} from "lit"
 
 export default css`
+.modal-footer {
+	margin-top: 10px;
+	padding-top: 0;
+	border: none;
+	flex-wrap: wrap;
+}
+
 	.settings-modal {
 		display: flex;
 		flex-direction: column;
-		gap: 0.65em;
-		font-family: "Poppins", ui-sans-serif, system-ui, sans-serif;
-		-webkit-font-smoothing: antialiased;
+		gap: 8px;
+		width: min(460px, 78vw);
 	}
 
-	.video, .audio, .model-storage {
+	.settings-modal section {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25em;
-		padding: 0.35em 0;
+		gap: 6px;
+		padding: 10px;
+		border-radius: 10px;
+		background: #1c1c1e;
 	}
 
 	.section-label {
-		margin-bottom: 0.35em;
-		color: #858585;
-		font-size: calc(var(--font-size-xs) - 1px);
+		margin-bottom: 3px;
+		color: #eeeef1;
 		font-weight: 600;
-		text-transform: uppercase;
 	}
 
-	.mcp-settings {
+	wa-details {
+		--spacing: 8px;
 		scroll-margin-top: 12px;
-		border-radius: 6px;
+		font-size: inherit;
+
+		&::part(base) {
+			background: #1c1c1e;
+			border: none;
+			border-radius: 10px;
+			overflow: hidden;
+		}
+
+		&::part(header) {
+			min-height: 36px;
+			padding: 0 10px;
+		}
+
+		&::part(header):hover {
+			background: #272729;
+		}
+
+		&::part(icon) {
+			
+			color: #9d9d9d;
+		}
+
+		&::part(summary) {
+			display: block;
+			flex: 1;
+		}
+
+		&::part(content) {
+			display: grid;
+			gap: 6px;
+			padding: 4px 10px 10px;
+		}
 	}
-	.mcp-settings:focus { outline: 1px solid #454545; outline-offset: 6px; }
+
+	[slot="summary"] {
+		display: flex;
+		justify-content: space-between;
+		color: #eeeef1;
+		font-weight: 600;
+
+		span {
+			color: #aaa;
+			font-weight: 400;
+		}
+	}
+
+	.connection {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+
+		&::before {
+			content: "";
+			width: 7px;
+			height: 7px;
+			transform: translateY(1px);
+			border-radius: 50%;
+			background: #f07878;
+		}
+
+		&[data-status="connecting"]::before {background: #eab75d;}
+		&[data-status="connected"]::before {background: #42cf96;}
+	}
 
 	.field {
 		display: grid;
@@ -37,8 +105,6 @@ export default css`
 		align-items: stretch;
 		color: #bdbdbd;
 		font-size: var(--font-size-xs);
-		font-weight: 500;
-		letter-spacing: -0.01em;
 	}
 
 	.field > span {
@@ -48,12 +114,6 @@ export default css`
 
 	.field wa-option {
 		font-size: var(--font-size-xs);
-	}
-
-	.model-storage {
-		gap: 0.5em;
-		border-top: 1px solid #272727;
-		padding-top: 0.8em;
 	}
 
 	.model-row {
@@ -67,7 +127,7 @@ export default css`
 	}
 
 	.model-size, .storage-status, .storage-summary {
-		color: #8f8f8f;
+		color: #aaa;
 	}
 
 	.model-name {
@@ -77,19 +137,8 @@ export default css`
 	}
 
 	.model-name small {
-		color: #777;
+		color: #999;
 		font-size: calc(var(--font-size-xs) - 1px);
-	}
-
-	.model-row wa-button::part(base) {
-		min-height: 1.9em;
-		border-radius: 6px;
-		font-family: inherit;
-		font-size: var(--font-size-xs);
-	}
-
-	.model-row wa-button::part(label) {
-		line-height: 1;
 	}
 
 	.storage-status, .storage-summary {
@@ -103,6 +152,7 @@ export default css`
 	.storage-summary {
 		display: flex;
 		justify-content: space-between;
+		flex-wrap: wrap;
 		gap: 1em;
 		margin-top: 0.4em;
 		padding-top: 0.55em;

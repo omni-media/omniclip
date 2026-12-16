@@ -3,6 +3,7 @@ import {css, html} from "lit"
 import {repeat} from "lit/directives/repeat.js"
 import {shadow, useCss, useSignal} from "@e280/sly"
 
+import themeCss from "../../../../theme.css.js"
 import {EditorContext} from "../../../../context/context.js"
 import {itemKinds} from "../../../../context/parts/rules/kinds.js"
 import modalCss from "../../../../context/parts/modal/modal.css.js"
@@ -22,7 +23,7 @@ type Options = {
 }
 
 export const RuleEditor = shadow((context: EditorContext, options: Options) => {
-	useCss(modalCss, css`
+	useCss(themeCss, modalCss, css`
 		.fields {
 			display: grid;
 			gap: 1em;

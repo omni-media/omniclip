@@ -4,6 +4,7 @@ import type {Settings} from "@omnimedia/omniso/settings"
 import {shadow, useCss, useHost, useOnce, useRender, useSignal} from '@e280/sly'
 
 import styleCss from './style.css.js'
+import themeCss from "../../../../theme.css.js"
 import modalCss from '../../../../context/parts/modal/modal.css.js'
 
 import {McpSettings} from './mcp.js'
@@ -19,20 +20,21 @@ import {
 import {ModalDefinition} from '../../../../context/parts/modal/types.js'
 
 import '@awesome.me/webawesome/dist/components/icon/icon.js'
+import '@awesome.me/webawesome/dist/components/details/details.js'
 import '@awesome.me/webawesome/dist/components/button/button.js'
 import '@awesome.me/webawesome/dist/components/option/option.js'
 import '@awesome.me/webawesome/dist/components/select/select.js'
 
 export const settingsModal = (section?: "mcp"): ModalDefinition<Settings> => ({
 	label: html`
-		<div>
+		<div class="panel-title">
 			<wa-icon name="gear"></wa-icon>
 			<span>Sequence Settings</span>
 		</div>
 	`,
 
 	render: (ctx, modal) => shadow(() => {
-		useCss(modalCss, styleCss)
+		useCss(themeCss, modalCss, styleCss)
 		const host = useHost()
 		const render = useRender()
 
@@ -147,11 +149,13 @@ export const settingsModal = (section?: "mcp"): ModalDefinition<Settings> => ({
 					`)
 					: html`<div class="storage-status">No AI models cached.</div>`}
 				<div class="storage-summary">
-					<span>AI models ${formatBytes(storage.modelsUsed)}</span>
 					<span>${formatBytes(storage.used)} of ${formatBytes(storage.quota)} used · ${formatBytes(storage.available)} free</span>
 				</div>
 			`
 		}
+
+		const models = storage()
+		const status = ctx.mcp.$status()
 
 		return html`
 			<div class="modal">
@@ -160,7 +164,7 @@ export const settingsModal = (section?: "mcp"): ModalDefinition<Settings> => ({
 					<div class="settings-modal">
 
 						<section class="video">
-							<div class="section-label">VIDEO</div>
+							<div class="section-label">Video</div>
 							${renderSelect('Resolution', 'resolution', getResolutions(selected().aspectRatio))}
 							${renderSelect('Drop frame', 'dropFrame', settings.dropFrame.options)}
 							${renderSelect('Aspect Ratio', 'aspectRatio', aspectRatioOptions)}
@@ -169,25 +173,26 @@ export const settingsModal = (section?: "mcp"): ModalDefinition<Settings> => ({
 						</section>
 
 						<section class="audio">
-							<div class="section-label">AUDIO</div>
+							<div class="section-label">Audio</div>
 							${renderSelect('Sample Rate', 'sampleRate', settings.sampleRate.options)}
 							${renderSelect('Channels', 'channels', settings.channels.options)}
 						</section>
 
-						<section class="model-storage">
-							<div class="section-label">AI MODEL STORAGE</div>
-							${renderModelStorage(
-								storage(),
-								storageError(),
-								removing(),
-								removeModel,
-							)}
-						</section>
+						<wa-details icon-placement="start">
+							<span slot="summary">
+								AI model storage
+								<span>${storageError() ? "Unavailable" : models ? `${formatBytes(models.modelsUsed)} used` : "Calculating…"}</span>
+							</span>
+							${renderModelStorage(models, storageError(), removing(), removeModel)}
+						</wa-details>
 
-						<section id="mcp" class="mcp-settings" tabindex="-1" aria-label="MCP settings">
-							<div class="section-label">MCP</div>
+						<wa-details id="mcp" icon-placement="start" ?open=${section === "mcp"} tabindex="-1">
+							<span slot="summary">
+								MCP
+								<span class="connection" role="status" data-status=${status}>${status}</span>
+							</span>
 							${McpSettings(ctx)}
-						</section>
+						</wa-details>
 
 					</div>
 				</div>
@@ -198,6 +203,7 @@ export const settingsModal = (section?: "mcp"): ModalDefinition<Settings> => ({
 					</wa-button>
 
 					<wa-button
+						class="primary"
 						variant="neutral"
 						@click=${() => modal.resolve(selected())}
 					>

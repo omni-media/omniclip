@@ -3,16 +3,43 @@ import {css, html} from 'lit'
 import {shadow, useCss, useSignal} from '@e280/sly'
 import {bridgePort} from '@omnimedia/omniso/mcp/protocol'
 
-import '@awesome.me/webawesome/dist/components/input/input.js'
-import '@awesome.me/webawesome/dist/components/switch/switch.js'
+import themeCss from '../../../../theme.css.js'
 import type {EditorContext} from '../../../../context/context.js'
 
+import '@awesome.me/webawesome/dist/components/input/input.js'
+import '@awesome.me/webawesome/dist/components/switch/switch.js'
+
 export const McpSettings = shadow((context: EditorContext) => {
-	useCss(css`
-		:host {display: block; max-width: min(480px, 80vw);}
-		section {display: flex; flex-direction: column; gap: 12px;}
-		p {margin: 0; color: #aaa; font-size: 12px;}
-		code {display: block; overflow-wrap: anywhere; font-size: 12px;}
+	useCss(themeCss, css`
+		:host {
+			display: block;
+			line-height: 1.5;
+		}
+
+		section {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+		}
+
+		p {
+			margin: 0;
+			color: #aaa;
+			font-size: 12px;
+		}
+
+		p:empty {
+			display: none;
+		}
+
+		code {
+			display: block;
+			background: #141416;
+			padding: 8px;
+			border-radius: 6px;
+			overflow-wrap: anywhere;
+			font-size: 12px;
+		}
 	`)
 
 	const notice = useSignal('')
@@ -56,8 +83,6 @@ export const McpSettings = shadow((context: EditorContext) => {
 			>
 				Allow local MCP access
 			</wa-switch>
-
-			<p role="status">Status: ${mcp.$status()}</p>
 
 			<p>
 				Allows your connected agent to inspect media and edit this project.

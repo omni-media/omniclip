@@ -4,6 +4,7 @@ import {TimelineFile, Ms} from "@omnimedia/omnitool"
 import {shadow, useCss, useSignal} from "@e280/sly"
 
 import styleCss from "./style.css.js"
+import themeCss from "../../../../theme.css.js"
 import {exportProgressModal} from "./progress/modal.js"
 import type {EditorContext} from "../../../../context/context.js"
 import modalCss from "../../../../context/parts/modal/modal.css.js"
@@ -24,14 +25,14 @@ export async function openExport(context: EditorContext, timeline: TimelineFile)
 
 export const exportModal = (timeline: TimelineFile): ModalDefinition<ExportResult> => ({
 	label: html`
-		<div class="header">
+		<div class="panel-title">
 			<wa-icon name="download"></wa-icon>
 			<span>Export</span>
 		</div>
 	`,
 
 	render: (ctx, modal) => shadow(() => {
-		useCss(modalCss, styleCss)
+		useCss(themeCss, modalCss, styleCss)
 
 		const state = ctx.strata.settings.state
 
@@ -183,7 +184,7 @@ export const exportModal = (timeline: TimelineFile): ModalDefinition<ExportResul
 						</wa-button>
 
 						<wa-button
-							class="export-button"
+							class="primary"
 							variant="neutral"
 							@click=${() => modal.resolve({
 								codec: selectedCodec(),
