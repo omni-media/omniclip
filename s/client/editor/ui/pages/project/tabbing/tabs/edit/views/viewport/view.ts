@@ -5,7 +5,6 @@ import {shadow, useCss, useMount, useSignal} from "@e280/sly"
 import styleCss from "./style.css.js"
 import {Toolbar} from "../toolbar/view.js"
 import themeCss from "../../../../../../../../theme.css.js"
-import {titleFromId} from "../../../../../../projects/constants.js"
 import {EditorContext} from "../../../../../../../../context/context.js"
 import fullscreenSvg from "../../../../../../../icons/gravity-ui/fullscreen.svg.js"
 import {getResolutionLabel} from "../../../../../../../logic/modals/settings/utils.js"
@@ -24,7 +23,6 @@ export const TimelineViewport = shadow((context: EditorContext) => {
 	const canvas = player.canvas
 	const viewerZoom = useSignal(1)
 	const settings = context.strata.settings.state
-	const title = titleFromId(context.strata.projectId)
 	const viewerZoomPercent = Math.round(viewerZoom() * 100)
 	const resolution = getResolutionLabel(settings.aspectRatio, settings.resolution)
 
@@ -115,7 +113,6 @@ export const TimelineViewport = shadow((context: EditorContext) => {
 						</div>
 					</wa-dropdown>
 				</div>
-				<strong class=viewer-title>${title}</strong>
 				<div class=viewer-actions>
 					<span class=viewer-meta>
 						${resolution} · ${settings.timebase} fps · ${settings.aspectRatio}

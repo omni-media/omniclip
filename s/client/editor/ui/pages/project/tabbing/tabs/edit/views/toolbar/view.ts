@@ -1,6 +1,6 @@
 
 import {html} from "lit"
-import {shadow, useCss} from "@e280/sly"
+import {shadow, useCss, useName} from "@e280/sly"
 
 import styleCss from "./style.css.js"
 import {toolOptions} from "./tools.js"
@@ -8,12 +8,14 @@ import {AiVoiceover} from "./voiceover/ai/view.js"
 import {VoiceRecorder} from "./voiceover/recorder/view.js"
 import {formatTime} from "../../../../utils/format-time.js"
 import themeCss from "../../../../../../../../theme.css.js"
+import {Idx} from "../../../../../../../logic/parts/index.js"
 import binSvg from "../../../../../../../icons/gravity-ui/bin.svg.js"
 import playSvg from "../../../../../../../icons/gravity-ui/play.svg.js"
 import stepForwardSvg from "../../../../../../../icons/step-forward.svg.js"
 import {EditorContext} from "../../../../../../../../context/context.js"
 import pauseSvg from "../../../../../../../icons/gravity-ui/pause.svg.js"
 import scissorsSvg from "../../../../../../../icons/gravity-ui/scissors.svg.js"
+import duplicateSvg from "../../../../../../../icons/gravity-ui/duplicate.svg.js"
 import redoSvg from "../../../../../../../icons/material-design-icons/redo.svg.js"
 import undoSvg from "../../../../../../../icons/material-design-icons/undo.svg.js"
 import {formatShortcut} from "../../../../../../../logic/modals/shortcuts/utils.js"
@@ -25,9 +27,12 @@ import "@awesome.me/webawesome/dist/components/dropdown/dropdown.js"
 import "@awesome.me/webawesome/dist/components/dropdown-item/dropdown-item.js"
 
 export const Toolbar = shadow((context: EditorContext) => {
+	useName("timeline-toolbar")
 	useCss(themeCss, styleCss)
 
 	const session = context.session
+	const selected = session.index.getItemMaybe(session.$selectedItem())
+	const isClip = selected && Idx.isClip(selected.kind)
 	const isPlaying = session.playback.$isPlaying()
 
 	const rate = session.playback.$rate()
@@ -115,10 +120,10 @@ export const Toolbar = shadow((context: EditorContext) => {
 					</wa-dropdown>
 				</div>
 				<div class="button-group history">
-					<button @click=${context.undo} ?disabled=${context.strata.edit.undoable === 0}>
+					<button aria-label="Undo" @click=${context.undo} ?disabled=${context.strata.edit.undoable === 0}>
 						${undoSvg}
 					</button>
-					<button @click=${context.redo} ?disabled=${context.strata.edit.redoable === 0}>
+					<button aria-label="Redo" @click=${context.redo} ?disabled=${context.strata.edit.redoable === 0}>
 						${redoSvg}
 					</button>
 				</div>
@@ -131,11 +136,18 @@ export const Toolbar = shadow((context: EditorContext) => {
 						${binSvg}
 					</button>
 					<button
-						?disabled=${!session.$selectedItem()}
+						?disabled=${!isClip}
 						@click=${handleSplit}
 						title="Split Clip (Cmd+B)"
 					>
 						${scissorsSvg}
+					</button>
+					<button
+						?disabled=${!isClip}
+						@click=${() => selected && session.duplicateClip(selected.id)}
+						title="Duplicate Clip"
+					>
+						${duplicateSvg}
 					</button>
 				</div>
 				<div class="button-group">
@@ -185,7 +197,7 @@ export const Toolbar = shadow((context: EditorContext) => {
 			<div class="toolbar-section right">
 				<div class="zoom-controls">
 					<button
-						class="zoom-button"
+						class="zoom-button" aria-label="Zoom out on timeline"
 						@click=${() => adjustZoom(-0.1)}
 						?disabled=${!canZoomOut}
 					>
@@ -200,7 +212,7 @@ export const Toolbar = shadow((context: EditorContext) => {
 						@input=${setZoom}
 					></wa-slider>
 					<button
-						class="zoom-button"
+						class="zoom-button" aria-label="Zoom in on timeline"
 						@click=${() => adjustZoom(0.1)}
 						?disabled=${!canZoomIn}
 					>

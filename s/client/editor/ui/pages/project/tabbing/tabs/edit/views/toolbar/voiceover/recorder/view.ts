@@ -1,6 +1,6 @@
 
 import {html} from "lit"
-import {shadow, useCss, useMount, useOnce, useShadow} from "@e280/sly"
+import {shadow, useCss, useMount, useName, useOnce, useShadow} from "@e280/sly"
 
 import styleCss from "./style.css.js"
 import voiceoverCss from "../style.css.js"
@@ -16,6 +16,7 @@ import "@awesome.me/webawesome/dist/components/select/select.js"
 import "@awesome.me/webawesome/dist/components/popover/popover.js"
 
 export const VoiceRecorder = shadow((context: EditorContext) => {
+	useName("record-voiceover")
 	useCss(themeCss, voiceoverCss, styleCss)
 	const root = useShadow()
 	const recorder = useOnce(() => new Recorder(context, () => close()))
@@ -38,7 +39,7 @@ export const VoiceRecorder = shadow((context: EditorContext) => {
 	return html`
 		<button id="record-voiceover" class="trigger" title="Record voiceover" aria-label="Record voiceover">
 			<wa-icon name="microphone" aria-hidden="true"></wa-icon>
-			Record
+			<span>Record</span>
 		</button>
 		<wa-popover for="record-voiceover" placement="top-start" without-arrow
 			@wa-show=${() => { void recorder.refreshInputs().catch(() => {}) }}

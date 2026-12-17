@@ -97,4 +97,14 @@ img {
 		background: #bd3535;
 	}
 }
+
+@media (hover: none) {
+	.add, .remove {
+		opacity: 1;
+		width: 30px;
+		height: 30px;
+	}
+
+	.remove { left: 4px; right: auto; }
+}
 `

@@ -1,6 +1,6 @@
 
 import {html} from "lit"
-import {shadow, useCss, useMount, useOnce, useShadow} from "@e280/sly"
+import {shadow, useCss, useMount, useName, useOnce, useShadow} from "@e280/sly"
 
 import styleCss from "./style.css.js"
 import voiceoverCss from "../style.css.js"
@@ -24,6 +24,7 @@ import "@awesome.me/webawesome/dist/components/dropdown-item/dropdown-item.js"
 
 
 export const AiVoiceover = shadow((context: EditorContext) => {
+	useName("ai-voiceover")
 	useCss(themeCss, sliderCss, voiceoverCss, styleCss)
 	const root = useShadow()
 	const controller = useOnce(() => new AiVoiceoverController(context, () => { void root.querySelector("wa-popover")?.hide() }))
@@ -42,7 +43,7 @@ export const AiVoiceover = shadow((context: EditorContext) => {
 	return html`
 		<button id="ai-voiceover" class="trigger" title="AI voiceover" aria-label="AI voiceover">
 			<img src="/assets/ai-voiceover.svg" alt="" width="14" height="14" />
-			AI voiceover
+			<span>AI voiceover</span>
 		</button>
 		<wa-popover for="ai-voiceover" placement="top-start" without-arrow
 			@wa-show=${onShow} @wa-hide=${onHide}>

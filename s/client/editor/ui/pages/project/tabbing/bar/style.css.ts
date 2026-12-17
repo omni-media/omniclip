@@ -1,35 +1,39 @@
-
 import {css} from "lit"
+
 export default css`@layer view {
 
 nav {
 	display: flex;
-	gap: 0.2em;
 	height: 100%;
-	background: transparent;
+	background: #141414;
+	padding: 3px;
+	border-radius: 10px;
 }
 
 button {
-	background: transparent;
+	flex: 1;
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	gap: 4px;
+	min-height: 48px;
 	border: none;
+	background: transparent;
 	color: #aaa;
-	padding: 0 0.7em;
+	border-radius: 8px;
+	font-size: 11px;
 	cursor: pointer;
-	border-radius: 0.25em;
-	font-size: var(--font-size-xs);
-	text-transform: capitalize;
-	transition: background 0.12s ease, color 0.12s ease;
 }
 
-button:hover {
-	background: #333;
-	color: #e8e8e8;
+wa-icon { font-size: 16px; }
+
+button[aria-pressed="true"] {
+	color: #fff;
+	background: #2a2a2c;
 }
 
-button[data-active] {
-	color: #e8e8e8;
-	background: #3f3f3f;
+@media (orientation: landscape) {
+	nav { flex-direction: column; overflow: auto; }
 }
 
 }`
-

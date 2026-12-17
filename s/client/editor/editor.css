@@ -82,7 +82,7 @@
 
 @layer page {
 	:root {
-		height: 100%;
+		height: 100dvh;
 		font-size: clamp(12px, 1.2dvw, 16px);
 		font-family: sans-serif;
 

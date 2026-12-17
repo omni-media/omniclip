@@ -13,7 +13,6 @@ import themeCss from "../../../theme.css.js"
 import {EditTab} from "./tabbing/tabs/edit/view.js"
 import {titleFromId} from "../projects/constants.js"
 import {AudioPanel} from "./tabbing/tabs/audio/view.js"
-import {ExportTab} from "./tabbing/tabs/export/view.js"
 import {ProjectNotFoundPage} from "./not-found/view.js"
 import {Strata} from "../../../context/parts/strata.js"
 import {EditorContext} from "../../../context/context.js"
@@ -53,10 +52,7 @@ export const ProjectPage = shadow((router: AppRouter, projectId: string) => {
 		const title = titleFromId(projectId)
 		const manager = context.tabs
 
-		const isEditTabActive = manager.activeTabId() === "edit"
-		const isOutlinerTabActive = manager.activeTabId() === "outliner"
-		const isInspectorTabActive = manager.activeTabId() === "inspector"
-		const isExportTabActive = manager.activeTabId() === "export"
+		const active = manager.activeTabId()
 
 		const openSettings = async () => {
 			const settings = await context.modals.openModal(settingsModal())
@@ -71,10 +67,7 @@ export const ProjectPage = shadow((router: AppRouter, projectId: string) => {
 		return html`
 			<div class="project-page">
 				<header theme=topper>
-					<div class=tab-bar>
-						${TabBar(manager)}
-					</div>
-
+					<span class="compact-title">${title}</span>
 					<div class="project-actions">
 						<span class="project-title" title=${title}>${title}</span>
 						<div class="spacer"></div>
@@ -87,19 +80,19 @@ export const ProjectPage = shadow((router: AppRouter, projectId: string) => {
 					</div>
 
 					<div class="right">
-						<wa-button @click=${() => assistantOpen(true)} class="assistant" size="small">
+						<wa-button @click=${() => assistantOpen(true)} aria-label="Ask AI" class="assistant" size="small">
 							<span slot="start" class="assistant-mark" aria-hidden="true">✦</span>
 							<span class="assistant-label">Ask AI</span>
 						</wa-button>
 
 						<div class="editor-actions">
-							<wa-button @click=${openSettings} class="settings" size="small">
+							<wa-button @click=${openSettings} aria-label="Settings" class="settings" size="small">
 								<wa-icon slot="start" name="gear"></wa-icon>
-								Settings
+								<span>Settings</span>
 							</wa-button>
-							<wa-button @click=${openShortcuts} class="shortcuts" size="small">
+							<wa-button @click=${openShortcuts} aria-label="Shortcuts" class="shortcuts" size="small">
 								<wa-icon slot="start" name="keyboard"></wa-icon>
-								Shortcuts
+								<span>Shortcuts</span>
 							</wa-button>
 							<div class="spacer"></div>
 							<wa-button
@@ -117,14 +110,14 @@ export const ProjectPage = shadow((router: AppRouter, projectId: string) => {
 				<div class="layout-grid">
 					<wa-split-panel class="main-split" primary="start" position-in-pixels="300">
 						<wa-split-panel slot="start" orientation="vertical" class="left-split">
-							<div slot="start" class="panel browser-panel">
+							<div slot="start" class="panel browser-panel" ?data-active=${active === "browser"}>
 								${BrowserTabPanel(context)}
 							</div>
 
 							<div
 								slot="end"
 								class="panel outliner-panel"
-								?data-active=${isOutlinerTabActive}
+								?data-active=${active === "outliner"}
 							>
 								${OutlinerTab(context)}
 							</div>
@@ -135,7 +128,6 @@ export const ProjectPage = shadow((router: AppRouter, projectId: string) => {
 								<div
 									slot="start"
 									class="panel viewport-panel"
-									?data-active=${isEditTabActive}
 								>
 									${TimelineViewport(context)}
 								</div>
@@ -143,7 +135,7 @@ export const ProjectPage = shadow((router: AppRouter, projectId: string) => {
 								<div
 									slot="end"
 									class="panel timeline-panel"
-									?data-active=${isEditTabActive}
+									?data-active=${active === "edit"}
 								>
 									${EditTab(context)}
 								</div>
@@ -153,24 +145,19 @@ export const ProjectPage = shadow((router: AppRouter, projectId: string) => {
 								<div
 									slot="start"
 									class="panel inspector-panel"
-									?data-active=${isInspectorTabActive}
+									?data-active=${active === "inspector"}
 								>
 									${InspectorTab(context)}
 								</div>
 
-								<div slot="end" class="panel audio-panel">
+								<div slot="end" class="panel audio-panel" ?data-active=${active === "audio"}>
 									${AudioPanel(context)}
 								</div>
 							</wa-split-panel>
 						</wa-split-panel>
 					</wa-split-panel>
 
-					<div
-						class="panel export-panel"
-						?data-active=${isExportTabActive}
-					>
-						${ExportTab(context)}
-					</div>
+					<div class="tab-bar">${TabBar(manager)}</div>
 				</div>
 
 				${context.modals.render()}

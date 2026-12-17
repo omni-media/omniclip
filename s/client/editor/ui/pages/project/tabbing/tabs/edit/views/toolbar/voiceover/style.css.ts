@@ -25,6 +25,25 @@ export default css`
 	:is(wa-icon, svg) { color: var(--accent-icon); }
 }
 
+@media (width < 1024px) {
+	.trigger {
+		justify-content: center;
+		height: 28px;
+		border-radius: 6px;
+	}
+
+	.trigger span {
+		line-height: 1;
+		text-box: trim-both cap alphabetic;
+	}
+
+	@container (width < 350px) {
+		.trigger { width: 30px; padding: 0; }
+		.trigger span { display: none; }
+		.trigger wa-icon { font-size: 15px; }
+	}
+}
+
 wa-popover {
 	--max-width: min(25rem, calc(100vw - 2rem));
 

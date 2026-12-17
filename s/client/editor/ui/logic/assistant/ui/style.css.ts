@@ -40,7 +40,7 @@ export default css`@layer view {
 	height: 100%;
 }
 
-:host:has(> div[hidden]) {
+:host([hidden]) {
 	display: none;
 }
 

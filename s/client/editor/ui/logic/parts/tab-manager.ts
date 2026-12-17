@@ -1,7 +1,7 @@
 
 import {signal} from "@e280/strata"
 
-export type TabKind = "outliner" | "export" | "edit" | "inspector"
+export type TabKind = "outliner" | "browser" | "audio" | "edit" | "inspector"
 
 export type Tab = {
 	id: TabKind
@@ -9,10 +9,11 @@ export type Tab = {
 
 export class TabManager {
 	tabs = signal<Tab[]>([
-		{id: "outliner"},
-		{id: "export"},
 		{id: "edit"},
-		{id: "inspector"}
+		{id: "browser"},
+		{id: "outliner"},
+		{id: "inspector"},
+		{id: "audio"},
 	])
 
 	activeTabId = signal(this.tabs()[0].id)

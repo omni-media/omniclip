@@ -1,9 +1,7 @@
 import {css} from "lit"
 
 export default css`@layer view {
-@media (min-width: 1024px) {
-	.viewer-title { display: none; }
-}
+
 
 :host {
 	height: 100%;
@@ -45,15 +43,6 @@ export default css`@layer view {
 	background: var(--viewer-panel);
 	border-radius: 8px;
 	box-shadow: var(--viewer-shadow);
-}
-
-.viewer-title {
-	overflow: hidden;
-	white-space: nowrap;
-	text-overflow: ellipsis;
-	color: #d3d3d3;
-	font-size: var(--font-size-xs);
-	font-weight: 600;
 }
 
 .viewer-meta {
@@ -219,4 +208,24 @@ canvas {
 	height: 100%;
 	background: #000;
 }
+@media (width < 1024px) {
+	.viewer-stage { flex: 1; min-height: 0; container-type: size; }
+	.viewer-canvas { max-width: 100%; }
+	canvas { width: auto; height: auto; max-width: 100cqw; max-height: 100cqh; }
+	.viewer-button { width: 32px; height: 30px; }
+	.viewer-header { padding: 3px 6px; }
+
+}
+
+@media (width < 1024px) and (orientation: landscape) {
+	:host { container-type: inline-size; }
+	@container (min-width: 440px) {
+		.viewport { position: relative; }
+		.viewer-header { position: absolute; z-index: 1; pointer-events: none; }
+		.viewer-header > * { pointer-events: auto; }
+		.viewer-meta { display: none; }
+		.viewer-actions { padding: 2px; }
+	}
+}
+
 }`

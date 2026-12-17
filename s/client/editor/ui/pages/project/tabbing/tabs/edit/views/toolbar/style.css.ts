@@ -269,6 +269,44 @@ button svg {
 	text-align: end;
 }
 
+@media (width < 1024px) {
+	.toolbar {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 4px;
+		padding: 4px;
+	}
+
+	.toolbar-section { padding: 5px; gap: 2px; }
+	.center { grid-area: 1 / 1; justify-content: space-around; }
+	.right { grid-area: 1 / 2; }
+	.left { container-type: inline-size; grid-column: 1 / -1; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+	.left .button-group:last-child { margin-inline-start: auto; gap: 4px; }
+	.toolbar button { min-width: 30px; height: 28px; }
+	.zoom-controls { gap: 0; }
+	.zoom-slider, .zoom-readout { display: none; }
+	.timecode { gap: 4px; font-size: 11px; }
+	@container (width < 355px) {
+		.timecode-duration { display: none; }
+	}
+
+}
+
+@media (width < 1024px) and (orientation: landscape) {
+	@container (min-width: 440px) {
+		.toolbar { grid-template-columns: minmax(0, 1fr) auto auto; }
+		.left, .center, .right { grid-area: auto; }
+	}
+
+	@container (440px <= width < 565px) {
+		.timecode-duration { display: none; }
+	}
+
+	@container (440px <= width < 505px) {
+		.timecode { display: none; }
+	}
+}
+
 }
 `
 
