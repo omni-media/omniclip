@@ -2,14 +2,17 @@
 import {html} from "lit"
 
 import {waitSelect} from "@e280/strata"
-import {ErrorDisplay, shadow, useCss, useSignal, useWait} from "@e280/sly"
+import {ErrorDisplay, shadow, useCss, useShadow, useSignal, useWait} from "@e280/sly"
 
 import styleCss from "./style.css.js"
 import loadingCss from "./loading.css.js"
+import {EditorTour} from "./tour/view.js"
 import {ProjectLoading} from "./loading.js"
 import type {AppRouter} from "../router.js"
+import {tourKey} from "./tour/constants.js"
 import {TabBar} from "./tabbing/bar/view.js"
 import themeCss from "../../../theme.css.js"
+import type {TourGuide} from "./tour/types.js"
 import {EditTab} from "./tabbing/tabs/edit/view.js"
 import {titleFromId} from "../projects/constants.js"
 import {AudioPanel} from "./tabbing/tabs/audio/view.js"
@@ -47,6 +50,8 @@ export const ProjectPage = shadow((router: AppRouter, projectId: string) => {
 		if (!context)
 			return ProjectNotFoundPage(router, projectId)
 
+		const page = useShadow()
+		const touring = useSignal(!localStorage.getItem(tourKey))
 		const assistantOpen = useSignal(false)
 
 		const title = titleFromId(projectId)
@@ -54,8 +59,8 @@ export const ProjectPage = shadow((router: AppRouter, projectId: string) => {
 
 		const active = manager.activeTabId()
 
-		const openSettings = async () => {
-			const settings = await context.modals.openModal(settingsModal())
+		const openSettings = async (section?: "mcp", renderGuide?: TourGuide) => {
+			const settings = await context.modals.openModal(settingsModal(section, renderGuide))
 			if(settings) {
 				context.strata.settings.mutate(s => Object.assign(s, settings))
 				void context.toasts.show("Project settings applied", "success")
@@ -80,13 +85,19 @@ export const ProjectPage = shadow((router: AppRouter, projectId: string) => {
 					</div>
 
 					<div class="right">
+						<button class="tour-trigger" title="Editor tour" aria-label="Editor tour" @click=${() => {
+							assistantOpen(false)
+							touring(true)
+						}}>
+							<wa-icon name="circle-question"></wa-icon>
+						</button>
 						<wa-button @click=${() => assistantOpen(true)} aria-label="Ask AI" class="assistant" size="small">
 							<span slot="start" class="assistant-mark" aria-hidden="true">✦</span>
 							<span class="assistant-label">Ask AI</span>
 						</wa-button>
 
 						<div class="editor-actions">
-							<wa-button @click=${openSettings} aria-label="Settings" class="settings" size="small">
+							<wa-button @click=${() => openSettings()} aria-label="Settings" class="settings" size="small">
 								<wa-icon slot="start" name="gear"></wa-icon>
 								<span>Settings</span>
 							</wa-button>
@@ -163,6 +174,7 @@ export const ProjectPage = shadow((router: AppRouter, projectId: string) => {
 				${context.modals.render()}
 				${context.toasts.render()}
 				${Assistant(context, assistantOpen)}
+				${touring() ? EditorTour(page, manager, () => touring(false), renderGuide => openSettings("mcp", renderGuide)) : null}
 			</div>
 	`
 		},

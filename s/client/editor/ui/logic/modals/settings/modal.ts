@@ -1,7 +1,7 @@
 
 import {html} from 'lit'
 import type {Settings} from "@omnimedia/omniso/settings"
-import {shadow, useCss, useHost, useOnce, useRender, useSignal} from '@e280/sly'
+import {type Content, shadow, useCss, useHost, useOnce, useRender, useSignal} from '@e280/sly'
 
 import styleCss from './style.css.js'
 import themeCss from "../../../../theme.css.js"
@@ -25,7 +25,7 @@ import '@awesome.me/webawesome/dist/components/button/button.js'
 import '@awesome.me/webawesome/dist/components/option/option.js'
 import '@awesome.me/webawesome/dist/components/select/select.js'
 
-export const settingsModal = (section?: "mcp"): ModalDefinition<Settings> => ({
+export const settingsModal = (section?: "mcp", renderGuide?: (root: ShadowRoot, close: () => void) => Content): ModalDefinition<Settings> => ({
 	label: html`
 		<div class="panel-title">
 			<wa-icon name="gear"></wa-icon>
@@ -158,6 +158,7 @@ export const settingsModal = (section?: "mcp"): ModalDefinition<Settings> => ({
 		const status = ctx.mcp.$status()
 
 		return html`
+			${renderGuide?.(host.shadowRoot!, modal.cancel)}
 			<div class="modal">
 
 				<div class="modal-body">
