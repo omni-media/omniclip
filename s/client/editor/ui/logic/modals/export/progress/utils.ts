@@ -3,18 +3,25 @@ import {exportPrefix} from "./cleanup.js"
 import {ExportResult} from "../constants.js"
 
 import {ExportConfig} from "@omnimedia/omnitool"
+import type {Settings} from "@omnimedia/omniso/settings"
+
+const channels = {mono: 1, stereo: 2, "5.1": 6} as const
 
 export const toOmnitoolExportConfig = (
 	settings: ExportResult,
 	framerate: number,
+	audio: Pick<Settings, "sampleRate" | "channels">,
 ): ExportConfig => {
 	framerate = Number(framerate)
 	if (!Number.isFinite(framerate) || framerate <= 0)
 		throw new RangeError(`Invalid export frame rate: ${framerate}`)
+	const codec = settings.format === "webm" ? "opus" : "aac"
+	const sampleRate = Number(audio.sampleRate)
 
 	return {
 		container: settings.format,
 		framerate,
+		audio: {codec, sampleRate, numberOfChannels: channels[audio.channels]},
 		video: {
 			codec: settings.codec === "h264" ? "avc" : settings.codec,
 			bitrate: settings.bitrate * 1000,

@@ -74,14 +74,14 @@ export default css`
 
 
 	.export-progress {
-		min-width: 20em;
+		width: min(30em, calc(100vw - 48px));
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 1em;
 	}
 
 	.export-progress-canvas-wrapper {
 		width: 100%;
-		max-width: 24em;
 		aspect-ratio: 16 / 9;
 		background: #111;
 		border-radius: 8px;
@@ -109,6 +109,8 @@ export default css`
 
 	.export-progress-status[data-error="true"] {
 		color: #e57373;
+
+		.export-progress-icon { color: inherit; }
 	}
 
 	.export-progress-icon {
@@ -121,6 +123,15 @@ export default css`
 		margin: 0;
 		color: #aaa;
 		font-size: var(--font-size-xs);
+		line-height: 1.5;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+
+	.export-progress-status[data-error="true"] + p {
+		padding: 10px 12px;
+		border-radius: 7px;
+		background: #202020;
 	}
 
 	.export-progress-track {

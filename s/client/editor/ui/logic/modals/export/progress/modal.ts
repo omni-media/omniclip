@@ -4,6 +4,7 @@ import {shadow, useCss, useMount, useOnce, useSignal} from "@e280/sly"
 
 import styleCss from "../style.css.js"
 import {ExportResult} from "../constants.js"
+import themeCss from "../../../../../theme.css.js"
 import {ExportProgress, renderExportProgress} from "./render.js"
 import modalCss from "../../../../../context/parts/modal/modal.css.js"
 import {ModalDefinition} from "../../../../../context/parts/modal/types.js"
@@ -18,7 +19,7 @@ export const exportProgressModal = (
 	label: "Export",
 
 	render: (ctx, modal) => shadow(() => {
-		useCss(modalCss, styleCss)
+		useCss(themeCss, modalCss, styleCss)
 
 		const progress = useSignal<ExportProgress>({phase: "rendering"})
 		const canvas = useOnce(() => document.createElement("canvas"))
@@ -42,7 +43,8 @@ export const exportProgressModal = (
 					{
 						config: toOmnitoolExportConfig(
 							settings,
-							ctx.strata.settings.state.timebase
+							ctx.strata.settings.state.timebase,
+							ctx.strata.settings.state,
 						),
 						onProgress: render => {
 							if (aborted)
