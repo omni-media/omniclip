@@ -1,6 +1,6 @@
 
 export const constants = {
 	domain: "omniclip.app",
-	favicon: "/assets/logo/omni.png",
+	favicon: "/assets/logos/app-icon.png",
 }
 

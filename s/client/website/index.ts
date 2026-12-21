@@ -9,7 +9,7 @@ export const landingPage = shadowElement(() => {
 		display: block;
 		min-height: 100%;
 		width: 100%;
-		background: #050609;
+		background: #0b0b0b;
 		color: #eee;
 		font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 	}`)
