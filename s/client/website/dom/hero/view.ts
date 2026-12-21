@@ -39,7 +39,7 @@ export const Hero = shadow(() => {
 		<header class="site-header">
 			<nav>
 				<a class="brand" href="/">
-					<img src="/assets/logos/master/selected-horizontal-white.svg" alt="Omniclip" />
+					<img src="/assets/logos/master/horizontal-white.svg" alt="Omniclip" />
 				</a>
 
 				<div class="nav-actions">
@@ -159,7 +159,7 @@ export const Hero = shadow(() => {
 			</article>
 
 			<section class="start">
-				<img src="/assets/logos/master/selected-symbol-white.svg" width="68" height="44" alt="" />
+				<img src="/assets/logos/master/symbol-white.svg" width="68" height="44" alt="" />
 				<h2>Ready to create?</h2>
 				<a class="primary" href="/editor/#/projects">Open the editor <span aria-hidden="true">↗</span></a>
 			</section>
@@ -167,7 +167,7 @@ export const Hero = shadow(() => {
 
 		<footer class="site-footer">
 			<div class="credit">
-				<img src="/assets/logos/master/selected-symbol-white.svg" width="30" height="20" alt="Omniclip" />
+				<img src="/assets/logos/master/symbol-white.svg" width="30" height="20" alt="Omniclip" />
 				<span>Built by <a href="https://github.com/zenkyuv" target="_blank" rel="noreferrer">Przemek Gałęzki</a></span>
 			</div>
 			<div>

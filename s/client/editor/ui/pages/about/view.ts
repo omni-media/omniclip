@@ -14,7 +14,7 @@ export const AboutPage = shadow(() => {
 
 	return html`
 		<section theme=paddy>
-			<img alt="" src="/assets/logo/omni.avif"/>
+			<img alt="" src="/assets/logos/master/app-icon-dark.svg"/>
 			<h2>
 				<strong>Omniclip</strong>
 				<small>v${version}</small>

@@ -33,7 +33,7 @@ export const AccountPage = shadow(() => {
 			</section>
 		`
 		return html`
-			<img src="/assets/logos/master/selected-symbol-white.svg" alt="" width="50" height="31" />
+			<img src="/assets/logos/master/symbol-white.svg" alt="" width="50" height="31" />
 			<h1>Sign in to Omniclip</h1>
 			<p>Access cloud AI and manage your subscription.</p>
 			<button class="primary" type="button" ?disabled=${busy()} @click=${submit}>
