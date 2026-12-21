@@ -4,7 +4,7 @@ import type {Idx} from "../../../../../../../../logic/parts/index.js"
 
 export type PresetChoice = AnimationPreset | "none"
 export type PresetDirection = "enter" | "exit"
-export type PresetItem = Item.Text | Idx.VideoItem | Item.Image
+export type PresetItem = Item.Text | Item.Caption | Idx.VideoItem | Item.Image
 
 const ORDER = ["fade", "slide", "zoom", "spin", "bounce"]
 

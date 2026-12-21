@@ -12,7 +12,7 @@ import {EditorContext} from "../../../../../../../../context/context.js"
 import "@awesome.me/webawesome/dist/components/details/details.js"
 import "@awesome.me/webawesome/dist/components/icon/icon.js"
 
-export function renderVisualProperties(context: EditorContext, item: Item.Text | Idx.VideoItem | Item.Image) {
+export function renderVisualProperties(context: EditorContext, item: Item.Text | Item.Caption | Idx.VideoItem | Item.Image) {
 	return html`
 		<div class="visual-properties">
 			<wa-details open icon-placement="start">
@@ -22,7 +22,7 @@ export function renderVisualProperties(context: EditorContext, item: Item.Text |
 
 			${KeyframesControls(context, item)}
 
-			${item.kind !== Kind.Text ? html`
+			${item.kind !== Kind.Text && item.kind !== Kind.Caption ? html`
 				<wa-details open icon-placement="start">
 					<span slot="summary"><wa-icon name="crop-simple"></wa-icon>Crop</span>
 					${CropControls(context, item)}

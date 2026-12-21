@@ -3,6 +3,7 @@ import {css, html} from "lit"
 import {shadow, useCss} from "@e280/sly"
 import {Item} from "@omnimedia/omnitool"
 
+import {TagControls} from "./tags/view.js"
 import {valueOf} from "./filters/utils.js"
 import {controlsStyles} from "./styles.css.js"
 import {CaptionsControls} from "./captions/view.js"
@@ -131,7 +132,10 @@ export const AudioControls = shadow((context: EditorContext, item: Item.Audio) =
 
 	return html`
 		${ItemControlTabs({
-			properties: AudioProperties(context, item),
+			properties: html`
+				${AudioProperties(context, item)}
+				${TagControls(context, item.id)}
+			`,
 			effects: html`
 				<div class="controls-group">
 					<p class="muted">Audio effects are not wired yet.</p>

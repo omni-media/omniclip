@@ -19,7 +19,7 @@ export const InspectorTab = shadow((context: EditorContext) => {
 
 	const selectedItemId = session.$selectedItem()
 	const selectedItem = session.index.getItemMaybe(selectedItemId)
-	const canTag = selectedItem && ![Kind.Gap, Kind.Transition].includes(selectedItem.kind)
+	const canTag = selectedItem && [Kind.Sequence, Kind.Stack].includes(selectedItem.kind)
 
 	const controls = (() => {
 		switch(selectedItem?.kind) {
@@ -32,7 +32,8 @@ export const InspectorTab = shadow((context: EditorContext) => {
 			case Kind.Audio:
 				return AudioControls(context, selectedItem as Item.Audio)
 			case Kind.Text:
-				return TextControls(context, selectedItem as Item.Text)
+			case Kind.Caption:
+				return TextControls(context, selectedItem)
 			case Kind.Sequence:
 			case Kind.Stack:
 				return StructureControls(context, selectedItem as Item.Sequence | Item.Stack)

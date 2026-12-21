@@ -3,6 +3,7 @@ import {html} from "lit"
 import {shadow, useCss} from "@e280/sly"
 import {Kind} from "@omnimedia/omnitool"
 
+import {TagControls} from "./tags/view.js"
 import {controlsStyles} from "./styles.css.js"
 import {FiltersControls} from "./filters/view.js"
 import {CaptionsControls} from "./captions/view.js"
@@ -20,6 +21,7 @@ export const VideoControls = shadow((context: EditorContext, item: Idx.VideoItem
 	const properties = html`
 		${renderVisualProperties(context, item)}
 		${item.kind === Kind.Clip ? AudioProperties(context, item) : null}
+		${TagControls(context, item.id)}
 	`
 
 	return html`

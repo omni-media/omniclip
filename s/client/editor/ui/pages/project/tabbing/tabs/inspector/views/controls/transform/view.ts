@@ -15,7 +15,7 @@ import {ANIMATION_CHANNELS, getTrack, setAnimationKeyframe, SpatialLike, clamp, 
 import "@awesome.me/webawesome/dist/components/icon/icon.js"
 import "@awesome.me/webawesome/dist/components/number-input/number-input.js"
 
-export const TransformControls = shadow((context: EditorContext, item: Item.Text | Idx.VideoItem | Item.Image) => {
+export const TransformControls = shadow((context: EditorContext, item: Item.Text | Item.Caption | Idx.VideoItem | Item.Image) => {
 	useCss(themeCss, controlsStyles, styleCss)
 
 	const session = context.session

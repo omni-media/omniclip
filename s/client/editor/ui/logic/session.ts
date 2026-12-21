@@ -385,7 +385,7 @@ export class OmniSession {
 	}
 
 	updateTransformAnimation(
-		item: Item.Text | Idx.VideoItem | Item.Image,
+		item: Item.Text | Item.Caption | Idx.VideoItem | Item.Image,
 		transform: Transform,
 		mutateAnimation: (draft: TransformAnimation) => void,
 	) {

@@ -22,7 +22,7 @@ import {
 import '@awesome.me/webawesome/dist/components/details/details.js'
 import '@awesome.me/webawesome/dist/components/button/button.js'
 
-export const KeyframesControls = shadow((context: EditorContext, item: Item.Text | Idx.VideoItem | Item.Image) => {
+export const KeyframesControls = shadow((context: EditorContext, item: Item.Text | Item.Caption | Idx.VideoItem | Item.Image) => {
 	useCss(themeCss, controlsStyles, styleCss)
 
 	const index = context.session.index

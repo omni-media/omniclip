@@ -21,7 +21,7 @@ const BLEND_MODES = [
 	"Exclusion", "Hue", "Saturation", "Color", "Luminosity"
 ]
 
-export const CompositingControls = shadow((context: EditorContext, item: Idx.VideoItem | Item.Image | Item.Text) => {
+export const CompositingControls = shadow((context: EditorContext, item: Idx.VideoItem | Item.Image | Item.Text | Item.Caption) => {
 	useCss(themeCss, controlsStyles, sliderCss, styleCss)
 	const findAlphaFilter = () => (item.filterIds ?? [])
 		.map(id => context.session.index.items.get(id))

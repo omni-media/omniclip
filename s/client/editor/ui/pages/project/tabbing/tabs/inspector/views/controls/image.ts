@@ -3,6 +3,7 @@ import {html} from "lit"
 import {shadow, useCss} from "@e280/sly"
 import {Item} from "@omnimedia/omnitool"
 
+import {TagControls} from "./tags/view.js"
 import {controlsStyles} from "./styles.css.js"
 import {FiltersControls} from "./filters/view.js"
 import {AnimationsControls} from "./animations/view.js"
@@ -17,7 +18,10 @@ export const ImageControls = shadow((context: EditorContext, item: Item.Image) =
 
 	return html`
 		${ItemControlTabs({
-			properties: renderVisualProperties(context, item),
+			properties: html`
+				${renderVisualProperties(context, item)}
+				${TagControls(context, item.id)}
+			`,
 			effects: html`
 				${FiltersControls(context, item)}
 				${AnimationsControls(context, item)}
