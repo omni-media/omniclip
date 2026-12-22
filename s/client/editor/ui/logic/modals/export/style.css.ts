@@ -74,49 +74,83 @@ export default css`
 
 
 	.export-progress {
-		width: min(30em, calc(100vw - 48px));
+		width: min(400px, calc(100vw - 48px));
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: 1em;
+		gap: 12px;
 	}
 
 	.export-progress-canvas-wrapper {
 		width: 100%;
 		aspect-ratio: 16 / 9;
-		background: #111;
+		background: black;
 		border-radius: 8px;
 		overflow: hidden;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border: 1px solid #282828;
 		pointer-events: none;
 
-		& canvas {
+		canvas {
 			width: 100%;
 			height: 100%;
 			object-fit: contain;
-			pointer-events: none;
 		}
+	}
+
+	.export-progress-details {
+		display: grid;
+		gap: 12px;
+		padding: 12px;
+		background: #1c1c1e;
+		border-radius: 9px;
 	}
 
 	.export-progress-status {
 		display: flex;
 		align-items: center;
-		gap: 0.6em;
-		font-weight: 600;
-	}
-
-	.export-progress-status[data-error="true"] {
-		color: #e57373;
-
-		.export-progress-icon { color: inherit; }
+		gap: 11px;
+		color: #eeeef1;
+		font-size: var(--font-size-sm);
 	}
 
 	.export-progress-icon {
-		width: 1.4em;
-		text-align: center;
-		color: #69a7ff;
+		display: grid;
+		place-items: center;
+		flex: 0 0 36px;
+		height: 36px;
+		border-radius: 9px;
+		background: #ffffff0a;
+		color: #c8c8d0;
+
+		wa-icon { font-size: 17px; }
+	}
+
+	.export-progress-details[data-phase="complete"] .export-progress-icon {
+		background: #62dd9714;
+		color: #79d6a5;
+	}
+
+	.export-progress-details[data-phase="error"] .export-progress-icon {
+		background: #e573731c;
+		color: #e57373;
+	}
+
+	.export-progress-summary {
+		display: grid;
+		gap: 4px;
+		min-width: 0;
+
+		strong { font-weight: 600; }
+	}
+
+	.export-progress-percent {
+		margin-inline-start: auto;
+		font-size: 22px;
+		letter-spacing: -.04em;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		color: #dddde3;
 	}
 
 	.export-progress p {
@@ -128,23 +162,23 @@ export default css`
 		overflow-wrap: anywhere;
 	}
 
-	.export-progress-status[data-error="true"] + p {
-		padding: 10px 12px;
-		border-radius: 7px;
-		background: #202020;
+	.export-progress-error {
+		padding: 10px;
+		background: #161618;
+		border-radius: 6px;
 	}
 
 	.export-progress-track {
-		height: 0.35em;
+		height: 5px;
 		overflow: hidden;
 		border-radius: 999px;
-		background: #282828;
+		background: #303033;
 	}
 
 	.export-progress-fill {
 		height: 100%;
-		border-radius: 999px;
-		background: #69a7ff;
+		border-radius: inherit;
+		background: #d7d7de;
 		transition: width 0.1s linear;
 	}
 
@@ -152,10 +186,23 @@ export default css`
 		display: flex;
 		justify-content: flex-end;
 		align-items: center;
-		gap: 1em;
+		gap: 8px;
 	}
 
 	.export-progress-download {
-		color: #69a7ff;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		justify-content: center;
+		min-height: 30px;
+		padding-inline: 12px;
+		border-radius: 7px;
+		text-decoration: none;
+		font-weight: 600;
+		font-size: var(--font-size-xs);
+		background: #eeeef1;
+		color: #161619;
+
+		&:hover { background: white; }
 	}
 `

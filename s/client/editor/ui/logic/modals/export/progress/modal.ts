@@ -1,4 +1,5 @@
 
+import {html} from "lit"
 import type {TimelineFile} from "@omnimedia/omnitool"
 import {shadow, useCss, useMount, useOnce, useSignal} from "@e280/sly"
 
@@ -11,12 +12,18 @@ import {ModalDefinition} from "../../../../../context/parts/modal/types.js"
 import {copyFrame, createFileSaver, toOmnitoolExportConfig} from "./utils.js"
 
 import "@awesome.me/webawesome/dist/components/button/button.js"
+import "@awesome.me/webawesome/dist/components/icon/icon.js"
 
 export const exportProgressModal = (
 	settings: ExportResult,
 	timeline: TimelineFile,
 ): ModalDefinition<boolean> => ({
-	label: "Export",
+	label: html`
+		<div class="panel-title">
+			<wa-icon name="download"></wa-icon>
+			<span>Export</span>
+		</div>
+	`,
 
 	render: (ctx, modal) => shadow(() => {
 		useCss(themeCss, modalCss, styleCss)

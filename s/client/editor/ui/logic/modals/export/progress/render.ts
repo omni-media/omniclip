@@ -17,7 +17,7 @@ export function renderExportProgress(
 ) {
 	const complete = progress.phase === "complete"
 	const error = progress.phase === "error"
-	const percent = Math.round((progress.render?.ratio ?? 0) * 100)
+	const percent = complete || progress.phase === "saving" ? 100 : Math.round((progress.render?.ratio ?? 0) * 100)
 
 	const label = complete
 		? "Export complete"
@@ -25,7 +25,7 @@ export function renderExportProgress(
 			? "Export failed"
 			: progress.phase === "saving"
 				? "Saving file…"
-				: `Rendering video… ${percent}%`
+				: "Rendering video…"
 
 	return html`
 		<div class="export-progress">
@@ -33,25 +33,33 @@ export function renderExportProgress(
 				${canvas}
 			</div>
 
-			<div class="export-progress-status" data-error=${error}>
-				<span class="export-progress-icon">${complete ? "✓" : error ? "!" : ""}</span>
-				<span>${label}</span>
-			</div>
-			${complete || error
-				? html`<p>${error ? progress.error : progress.download ? "Download your video." : "Your video is ready."}</p>`
-				: html`
-					<div class="export-progress-track">
-						<div class="export-progress-fill" style="width: ${progress.phase === 'saving' ? 100 : percent}%"></div>
+			<div class="export-progress-details" data-phase=${progress.phase}>
+				<div class="export-progress-status" role="status">
+					<span class="export-progress-icon" aria-hidden="true">
+						<wa-icon name=${complete ? "check" : error ? "exclamation" : "film"}></wa-icon>
+					</span>
+					<div class="export-progress-summary">
+						<strong>${label}</strong>
+						${complete ? html`<p>Your video is ready.</p>` : null}
 					</div>
-				`}
+					${!complete && !error ? html`<span class="export-progress-percent">${percent}%</span>` : null}
+				</div>
+				${error
+					? html`<p class="export-progress-error">${progress.error}</p>`
+					: !complete ? html`
+						<div class="export-progress-track" role="progressbar" aria-label="Export progress" aria-valuenow=${percent} aria-valuemin="0" aria-valuemax="100">
+							<div class="export-progress-fill" style="width: ${percent}%"></div>
+						</div>
+					` : null}
+			</div>
 			<div class="export-progress-actions">
 				${progress.download ? html`
 					<a class="export-progress-download" href=${progress.download.url} download=${progress.download.filename} @click=${onDownload}>
-						Download video
+						<wa-icon name="download"></wa-icon>Download video
 					</a>
 				` : null}
 				<wa-button
-					class="export-progress-close"
+					class="export-progress-close ${!progress.download && (complete || error) ? "primary" : ""}"
 					variant="neutral"
 					?disabled=${!complete && !error}
 					@click=${onClose}
