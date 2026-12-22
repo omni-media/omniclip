@@ -55,14 +55,36 @@ export default css`
 }
 
 wa-tag {
+	height: 26px;
+	gap: 5px;
+	padding: 0 4px 0 8px;
+	border: 0;
+	border-radius: 6px;
 	background: var(--inspector-control);
-	border-color: #393939;
 	color: var(--inspector-text);
+	font-size: var(--font-size-xs);
+	line-height: 1.2;
 
 	&::part(content) {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.4em;
+		gap: 6px;
+		font-size: inherit;
+	}
+
+	&::part(remove-button__base) {
+		width: 18px;
+		height: 18px;
+		min-height: 0;
+		padding: 0;
+		border-radius: 4px;
+		color: var(--inspector-muted);
+		font-size: 11px;
+	}
+
+	&::part(remove-button__base):hover {
+		background: #393939;
+		color: var(--inspector-text);
 	}
 }
 
