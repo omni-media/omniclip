@@ -81,7 +81,7 @@ export const RuleEditor = shadow((context: EditorContext, options: Options) => {
 		${error() ? html`<p class="error" role="alert">${error()}</p>` : ""}
 		<div class="modal-footer">
 			<wa-button size="small" appearance="plain" @click=${options.cancel}>Cancel</wa-button>
-			<wa-button size="small" ?disabled=${!label().trim()} @click=${save}>
+			<wa-button class="primary" size="small" ?disabled=${!label().trim()} @click=${save}>
 				${options.rule ? "Save" : "Create rule"}
 			</wa-button>
 		</div>

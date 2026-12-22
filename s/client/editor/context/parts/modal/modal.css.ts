@@ -10,31 +10,32 @@ export default css`
 	}
 
 	wa-dialog {
-		--spacing: 0.75em;
+		--spacing: 10px;
 		font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 		color: #ddd;
 	}
 
 	wa-dialog::part(dialog) {
 		border: 0;
-		border-radius: 9px;
-		background: #171717;
+		border-radius: 14px;
+		background: #131315;
 		box-shadow: 0 18px 60px #000b;
 	}
 
 	wa-dialog::part(header) {
-		border-bottom: 1px solid #252525;
-		background: #191919;
+		border: none;
+		background: #131315;
+		padding: 10px 12px 0;
 	}
 
 	wa-dialog::part(title) {
-		color: #ddd;
-		font-size: var(--font-size-sm);
-		font-weight: 500;
+		color: #eeeef1;
+		font-size: 13px;
+		font-weight: 600;
 	}
 
 	wa-dialog::part(body) {
-		background: #171717;
+		background: #131315;
 	}
 
 	wa-input,
@@ -57,30 +58,13 @@ export default css`
 		font-size: var(--font-size-xs);
 	}
 
-	wa-dialog:has(.panel-title) {
-		--spacing: 10px;
-
-		&::part(dialog) {
-			border-radius: 14px;
-		}
-
-		&::part(header), &::part(body) {
-			background: #131315;
-			border: none;
-		}
-
-		&::part(header) {
-			padding: 10px 12px 0;
-		}
-
-		.panel-title {
-			display: flex;
-			align-items: center;
-			gap: 7px;
-			font-size: 13px;
-			font-weight: 600;
-			color: #eeeef1;
-		}
+	.panel-title {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		font-size: 13px;
+		font-weight: 600;
+		color: #eeeef1;
 	}
 
 	wa-dialog::part(close-button__base) {
@@ -103,11 +87,9 @@ export default css`
 	.modal-footer {
 		display: flex;
 		align-items: center;
-		gap: 0.5em;
+		gap: 6px;
 		justify-content: end;
-		margin-top: 0.75em;
-		padding-top: 0.7em;
-		border-top: 1px solid #262626;
+		margin-top: 10px;
 		font-size: var(--font-size-xs);
 	}
 

@@ -6,6 +6,9 @@ import themeCss from "../../../../theme.css.js"
 import modalCss from '../../../../context/parts/modal/modal.css.js'
 import {ModalDefinition} from '../../../../context/parts/modal/types.js'
 
+import '@awesome.me/webawesome/dist/components/icon/icon.js'
+import '@awesome.me/webawesome/dist/components/button/button.js'
+
 type ConfirmModalOptions = {
 	title: string
 	content: unknown
@@ -21,7 +24,12 @@ export const confirmModal = ({
 	no = 'No',
 	confirmVariant = 'brand',
 }: ConfirmModalOptions): ModalDefinition<true> => ({
-	label: title,
+	label: html`
+		<div class="panel-title">
+			<wa-icon name=${confirmVariant === "danger" ? "trash" : "circle-question"}></wa-icon>
+			<span>${title}</span>
+		</div>
+	`,
 	render: (_, controls) => shadow(() => {
 		useCss(themeCss, modalCss, css`
 			:host {
@@ -30,6 +38,10 @@ export const confirmModal = ({
 			}
 
 			.modal-body {
+				padding: 12px;
+				border-radius: 9px;
+				background: #1c1c1e;
+				color: #c4c4ca;
 				font-size: var(--font-size-sm);
 				line-height: 1.5;
 				overflow-wrap: anywhere;
@@ -41,6 +53,16 @@ export const confirmModal = ({
 				> p + p {
 					margin-top: 0.75em;
 				}
+			}
+
+			wa-button.danger::part(base) {
+				background: #663535;
+				color: #ffe3e3;
+				font-weight: 600;
+			}
+
+			wa-button.danger::part(base):hover {
+				background: #814242;
 			}
 		`)
 
@@ -56,6 +78,7 @@ export const confirmModal = ({
 					</wa-button>
 
 					<wa-button
+						class=${confirmVariant === "danger" ? "danger" : "primary"}
 						variant=${confirmVariant}
 						@click=${() => controls.resolve(true)}
 					>

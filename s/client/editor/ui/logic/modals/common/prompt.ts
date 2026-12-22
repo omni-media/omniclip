@@ -49,7 +49,7 @@ export const promptModal = ({
 							${no}
 						</wa-button>
 
-						<wa-button variant="brand" @click=${submit}>
+						<wa-button class="primary" variant="brand" @click=${submit}>
 							${yes}
 						</wa-button>
 					</div>

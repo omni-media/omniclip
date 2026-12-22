@@ -17,7 +17,7 @@ export const shortcutsModal = (): ModalDefinition<void> => ({
 		return html`
 			${CustomizeView(context.keybindings.tact.deck)}
 			<div class="modal-footer">
-				<wa-button appearance="plain" @click=${modal.cancel}>Done</wa-button>
+				<wa-button class="primary" @click=${modal.cancel}>Done</wa-button>
 			</div>
 		`
 	})(),
