@@ -5,7 +5,6 @@ import folderSvg from "../../../icons/gravity-ui/folder.svg.js"
 import textSvg from "../../../icons/gravity-ui/text.svg.js"
 import transitionSvg from "../../../icons/transition.svg.js"
 import volumeSvg from "../../../icons/gravity-ui/volume.svg.js"
-import keyframesSvg from "../../../icons/keyframes.svg.js"
 import speechSvg from "../../../icons/speech-to-text.svg.js"
 import cleanSvg from "../../../icons/carbon-icons/clean.svg.js"
 import binSvg from "../../../icons/gravity-ui/bin.svg.js"
@@ -17,11 +16,11 @@ export const tourKey = "omniclip:editor-tour"
 export const narration = {
 	record: {
 		icon: "microphone", title: "Record narration", target: "record-voiceover",
-		body: html`Choose a microphone and press <b>Record</b> to start at the playhead. Turn on <b>Mute timeline audio</b> to silence playback while you record.`,
+		body: html`Choose a microphone, then press <b>Record</b> to start at the playhead. Use <b>Mute timeline audio</b> to silence playback while recording.`,
 	},
 	ai: {
 		icon: "wand-magic-sparkles", title: "AI voiceover", target: "ai-voiceover",
-		body: html`With <b>Omniclip Pro</b>, enter a script, choose a voice and set the speed. Preview the voice before generating speech at the playhead. Generation uses credits.`,
+		body: html`With <b>Omniclip Pro</b>, enter a script, choose a voice and speed, then preview it. Generate speech at the playhead using credits.`,
 	},
 }
 
@@ -32,11 +31,11 @@ export const steps: TourStep[] = [
 	},
 	{
 		icon: "folder-open", title: "Add media, text and transitions", target: ".browser-panel", tab: "browser",
-		body: html`In <b>${folderSvg} Media</b>, import a file and press <b>+</b> on its thumbnail. Pick a <b>${textSvg} Text</b> preset to add a title. Select a clip beside another in a sequence, then pick an effect in <b>${transitionSvg} Transitions</b>.`,
+		body: html`In <b>${folderSvg} Media</b>, import a file and press <b>+</b> on its thumbnail to add it to the timeline. Click a <b>${textSvg} Text</b> preset to add a title. For a transition, select a clip next to another in a sequence, then click a preset in <b>${transitionSvg} Transitions</b>.`,
 	},
 	{
 		icon: "scissors", title: "Editing tools", target: ".toolbar-section.left", tab: "edit",
-		body: html`Select a clip and position the playhead. Use <b>${scissorsSvg} Split</b> to cut, <b>${binSvg} Delete</b> to remove or <b>${duplicateSvg} Duplicate</b> to copy.
+		body: html`Select a clip and move the playhead where you want to cut. Use <b>${scissorsSvg} Split</b> to cut it, <b>${binSvg} Delete</b> to remove it or <b>${duplicateSvg} Duplicate</b> to make a copy.
 			<span class="narration">Add narration with
 				<button class="record" type="button" value="record"><wa-icon name="microphone"></wa-icon>Record</button>
 				or <button class="ai" type="button" value="ai"><img src="/assets/ai-voiceover.svg" alt="">AI voiceover</button>.
@@ -44,39 +43,60 @@ export const steps: TourStep[] = [
 	},
 	{
 		icon: "arrow-pointer", title: "Switch timeline tools", target: ".tool-trigger", tab: "edit",
-		body: html`Open the tool menu on the left. Drag an edge with <b><wa-icon name="arrow-pointer"></wa-icon> Selection</b> to trim, move clips with <b><wa-icon name="up-down-left-right"></wa-icon> Position</b> or cut with <b><wa-icon name="scissors"></wa-icon> Blade</b>. Use <b><wa-icon name="hand"></wa-icon> Hand</b> to pan and <b><wa-icon name="magnifying-glass-plus"></wa-icon> Zoom</b> for precision.`,
+		body: html`Open the tool menu. With <b><wa-icon name="arrow-pointer"></wa-icon> Selection</b>, drag a clip edge to trim it. Use <b><wa-icon name="up-down-left-right"></wa-icon> Position</b> to move clips, <b><wa-icon name="scissors"></wa-icon> Blade</b> to cut, <b><wa-icon name="hand"></wa-icon> Hand</b> to pan or <b><wa-icon name="magnifying-glass-plus"></wa-icon> Zoom</b> to zoom in.`,
 	},
 	{
-		icon: "sliders", title: "Adjust a clip", target: ".inspector-panel", tab: "inspector",
-		body: html`<b>Properties</b> follows your selection. Use <b><wa-icon name="crop-simple"></wa-icon> Crop</b> to trim the frame or set <b>${keyframesSvg} keyframes</b> at two times to animate its position. Select text to edit the words, font, fill, stroke and shadow.`,
+		icon: "sliders", title: "Adjust a clip", target: ".inspector-panel", tab: "inspector", inspectorTab: "properties",
+		body: html`Select an item to see its <b>Properties</b>. Some controls are shared, such as <b><wa-icon name="up-down-left-right"></wa-icon> Transform</b>, while others depend on the kind of item selected.`,
 	},
 	{
-		icon: "wand-magic-sparkles", title: "Add effects", target: ".inspector-panel", tab: "inspector",
-		body: html`Select a video or image and open <b>Effects</b>. Under <b><wa-icon name="sliders"></wa-icon> Filters</b>, add a filter and select it to adjust its settings. Under <b><wa-icon name="film"></wa-icon> Animations</b>, try a fade in and set its duration.`,
+		icon: "wand-magic-sparkles", title: "Add effects", target: ".inspector-panel", tab: "inspector", inspectorTab: "effects",
+		body: html`Select a video or image and open <b>Effects</b>. Add a filter under <b><wa-icon name="sliders"></wa-icon> Filters</b>, then select it to adjust its settings. Under <b><wa-icon name="film"></wa-icon> Animations</b>, choose an entrance or exit effect and set its duration.`,
 	},
 	{
-		icon: "closed-captioning", title: "Try the AI tab", target: ".inspector-panel", tab: "inspector",
-		body: html`Open <b>AI</b> on a video or audio clip. Under <b>${speechSvg} Subtitles</b>, choose the language and generate captions. For images, use <b>${cleanSvg} Background</b> to remove the backdrop.`,
+		icon: "closed-captioning", title: "Try the AI tab", target: ".inspector-panel", tab: "inspector", inspectorTab: "ai",
+		body: html`Select a video or audio clip and open <b>AI</b>. Under <b>${speechSvg} Subtitles</b>, choose the language and generate captions. Select an image and use <b>${cleanSvg} Background</b> to remove its backdrop.`,
 	},
 	{
 		icon: "tags", title: "Organize clips", target: ".outliner-panel", tab: "outliner",
-		body: html`Find an item in <b>Clips</b>. Create “Highlights” in <b><wa-icon name="tags"></wa-icon> Tags</b> and assign it in the inspector. Select a stack or sequence and choose <b>Assign a rule</b> to limit tags or clip types.`,
+		body: html`Create tags in <b><wa-icon name="tags"></wa-icon> Tags</b>, then select a clip and assign them in the inspector. Search by tag name in <b>Clips</b>, or give tags colors to make items easier to recognize.`,
+	},
+	{
+		icon: "layer-group", title: "Organize with rules", target: ".inspector-panel", tab: "inspector", selectStructure: true,
+		body: html`Stacks layer items, while sequences arrange them in order. Select one and choose <b>Assign a rule</b> to restrict which item types or tags it accepts.`,
+	},
+	{
+		icon: "layer-group", title: "Create a group", target: ".timeline-panel", tab: "edit",
+		body: html`Sequences play items in order. Stacks layer them together. Right-click an item and choose <b>Add to Sequence</b> or <b>Add to Stack</b> to group it.`,
+	},
+	{
+		icon: "layer-group", title: "Work with groups", target: ".timeline-panel", tab: "edit",
+		body: html`Each stack or sequence is basically its own little timeline. With the <b>Selection</b> tool, double-click an item to open it. Use the path above the timeline to go back.
+			Use <b>Export</b> to export just the group you’re in.`,
+	},
+	{
+		icon: "ellipsis", title: "Timeline item actions", target: ".timeline-panel", tab: "edit",
+		body: html`Right-click an item to see its actions. To work with its whole stack or sequence, use the <b>Selection</b> tool and hold <b>Ctrl</b> while clicking the item. You can then right-click to see actions for the group. Choose <b>Export Container</b> to export that group.`,
 	},
 	{
 		icon: "volume-high", title: "Balance the sound", target: ".audio-panel", tab: "audio",
-		body: html`Play the edit and adjust <b>${volumeSvg} Master</b> for the whole mix. For one loud clip, lower its volume in <b>Properties</b>. Use <b>Record</b> below the preview to add narration.`,
+		body: html`Adjust <b>${volumeSvg} Master</b> to change the volume of the whole edit. To change one clip, select it and adjust <b>Volume</b> in <b>Properties</b>.`,
 	},
 	{
 		icon: "keyboard", title: "Make shortcuts yours", target: ".shortcuts",
-		body: html`Open <b><wa-icon name="keyboard"></wa-icon> Shortcuts</b> to find an action and record your preferred keys. Try setting a shortcut for <b>Split at Playhead</b>.`,
+		body: html`Open <b><wa-icon name="keyboard"></wa-icon> Shortcuts</b> to find an action and record your preferred keys. For example, search for <b>Split at Playhead</b> and set a shortcut.`,
 	},
 	{
-		icon: "gear", title: "Set up your sequence", target: ".settings",
-		body: html`Choose your resolution, aspect ratio and frame rate in <b><wa-icon name="gear"></wa-icon> Settings</b>. You can also manage downloaded AI models and connect a local agent through MCP.`,
+		icon: "gear", title: "Project settings", target: ".settings",
+		body: html`Open <b><wa-icon name="gear"></wa-icon> Settings</b> to change the resolution, aspect ratio or frame rate. You can also manage downloaded AI models or enable local MCP access.`,
+	},
+	{
+		icon: "wand-magic-sparkles", title: "Ask AI", target: ".assistant",
+		body: html`With <b>Omniclip Pro</b>, open <b>✦ Ask AI</b> and describe an edit or ask it to find a moment. It can inspect your video and audio to understand your footage.`,
 	},
 	{
 		icon: "download", title: "Export your edit", target: ".export",
-		body: html`Choose a format, codec and bit rate in <b><wa-icon name="download"></wa-icon> Export</b>. Check the estimated size before saving. Use <b><wa-icon name="circle-question"></wa-icon> Help</b> to replay this tour anytime.`,
+		body: html`Open <b><wa-icon name="download"></wa-icon> Export</b>, choose a format, codec and bit rate, then check the estimated size before exporting. Use <b><wa-icon name="circle-question"></wa-icon> Help</b> to replay this tour anytime.`,
 	},
 ]
 

@@ -174,7 +174,7 @@ export const ProjectPage = shadow((router: AppRouter, projectId: string) => {
 				${context.modals.render()}
 				${context.toasts.render()}
 				${Assistant(context, assistantOpen)}
-				${touring() ? EditorTour(page, manager, () => touring(false), renderGuide => openSettings("mcp", renderGuide)) : null}
+				${touring() ? EditorTour(page, context, () => touring(false), renderGuide => openSettings("mcp", renderGuide)) : null}
 			</div>
 	`
 		},

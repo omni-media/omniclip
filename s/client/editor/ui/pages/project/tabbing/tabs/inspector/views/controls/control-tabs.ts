@@ -81,6 +81,7 @@ export const ItemControlTabs = light((props: {
 				${tabs.map(tab => html`
 					<button
 						class="control-tab"
+						data-tab=${tab.id}
 						?data-active=${tab.id === active.id}
 						@click=${() => activeTab(tab.id)}
 					>

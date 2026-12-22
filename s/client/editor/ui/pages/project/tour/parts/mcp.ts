@@ -1,4 +1,4 @@
-import {disposer} from "@e280/stz"
+import {disposer, ev, once} from "@e280/stz"
 import {shadow, useCss, useMount, useShadow} from "@e280/sly"
 
 import styleCss from "../style.css.js"
@@ -22,7 +22,7 @@ const McpGuide = shadow((page: ShadowRoot, settings: ShadowRoot, leave: (action?
 	const root = useShadow()
 	useMount(() => {
 		const dispose = disposer()
-		const show = () => {
+		const show = once(() => {
 			const target = settings.querySelector<HTMLElement>(mcpStep.target)
 			if (!target?.isConnected) return
 			const card = root.querySelector<HTMLElement>("article")!
@@ -30,15 +30,12 @@ const McpGuide = shadow((page: ShadowRoot, settings: ShadowRoot, leave: (action?
 			ring.showPopover()
 			card.showPopover()
 			dispose.schedule(highlight(target, card, ring))
-		}
+		})
 		const frame = requestAnimationFrame(() => {
 			const dialog = page.querySelector("wa-dialog")
 			if (!dialog) return
 			if (dialog.shadowRoot?.querySelector(":modal")) show()
-			else {
-				dialog.addEventListener("wa-after-show", show, {once: true})
-				dispose.schedule(() => dialog.removeEventListener("wa-after-show", show))
-			}
+			else dispose.schedule(ev(dialog, {"wa-after-show": show}))
 		})
 		return dispose.schedule(() => cancelAnimationFrame(frame))
 	})

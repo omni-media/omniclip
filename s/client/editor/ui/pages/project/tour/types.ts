@@ -8,6 +8,8 @@ export type TourStep = {
 	body: TemplateResult
 	target?: string
 	tab?: TabKind
+	selectStructure?: boolean
+	inspectorTab?: "properties" | "effects" | "ai"
 }
 
 export type TourGuide = (root: ShadowRoot, close: () => void) => Content

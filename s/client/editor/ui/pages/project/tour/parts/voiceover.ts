@@ -1,5 +1,5 @@
-import {ev} from "@e280/stz"
-import {useSignal} from "@e280/sly"
+import {disposer, ev} from "@e280/stz"
+import {useMount, useOnce, useSignal} from "@e280/sly"
 
 import {toolbarRoot} from "./utils.js"
 import {narration} from "../constants.js"
@@ -9,6 +9,8 @@ type Voice = keyof typeof narration
 export function useVoiceGuide(page: ShadowRoot) {
 	const active = useSignal<Voice | null>(null)
 	const mode = active()
+	const dispose = useOnce(disposer)
+	useMount(() => dispose)
 
 	function panelFor(name: Voice) {
 		const selector = `[view="${narration[name].target}"]`
@@ -22,19 +24,21 @@ export function useVoiceGuide(page: ShadowRoot) {
 		if (!panel.open || !button.isConnected) return
 
 		active(name)
-		const detach = ev<"wa-after-hide">(panel, {
+		dispose()
+		dispose.schedule(ev<"wa-after-hide">(panel, {
 			"wa-after-hide"(event: Event) {
 				if (event.target !== panel) return
-				detach()
+				dispose()
 				if (active() === name) active(null)
 			},
-		})
+		}))
 	}
 
 	function leave() {
 		const current = active()
 		if (!current) return
 		active(null)
+		dispose()
 		void panelFor(current)?.hide()
 	}
 
