@@ -6,6 +6,7 @@ import {shadow, useCss, useMount, useSignal} from "@e280/sly"
 import styleCss from "./style.css.js"
 import {type MediaDrag} from "../../drag-drop.js"
 import {VideoPreview} from "../video-preview/view.js"
+import {GifPreview} from "./gif-preview.js"
 
 export type MediaItem = Parameters<MediaLibrary["config"]["renderPreview"]>[0]
 
@@ -22,6 +23,9 @@ export const MediaItemPreview = shadow((options: MediaItemPreviewOptions) => {
 
 	const {item} = options
 	const progress = useSignal(0)
+	const gifPreview = item.isKind("file") && item.specimen.mime === "image/gif"
+		? item.specimen.previewUrl
+		: undefined
 	const uploading = () => item.isKind("file") && !item.specimen.hash
 	const addable = item.isKind("file") && !!item.specimen.hash && item.specimen.format !== "other"
 	const dragzone = options.drag.source(options.library, item)
@@ -47,6 +51,9 @@ export const MediaItemPreview = shadow((options: MediaItemPreviewOptions) => {
 	const renderPreview = () => {
 		if (!item.isKind("file"))
 			return options.library.config.renderIcon(item, false)
+
+		if (gifPreview)
+			return GifPreview({src: gifPreview, label: item.specimen.label})
 
 		if (item.specimen.previewUrl)
 			return html`<img src=${item.specimen.previewUrl} alt=${item.specimen.label} draggable="false" />`
