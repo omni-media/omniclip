@@ -13,6 +13,7 @@ export type ItemMetadata = {
 }
 
 export type Metadata = {
+	name?: string
 	items: ItemMetadata[]
 }
 

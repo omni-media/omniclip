@@ -5,16 +5,16 @@ import {defer, once} from "@e280/stz"
 import {EditorContext} from "../../context.js"
 import {ActiveModal, ModalControls, ModalDefinition} from "./types.js"
 
-export class ModalManager {
+export class ModalManager<Context = EditorContext> {
 	#active = signal<ActiveModal | null>(null)
 
-	constructor(private context: EditorContext) {}
+	constructor(private context: Context) {}
 
 	get active() {
 		return this.#active()
 	}
 
-	openModal<Result>(modal: ModalDefinition<Result>) {
+	openModal<Result>(modal: ModalDefinition<Result, Context>) {
 		if (this.active)
 			return Promise.reject(new Error("Modal already open"))
 

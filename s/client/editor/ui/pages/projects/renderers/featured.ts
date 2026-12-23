@@ -10,6 +10,9 @@ export function FeaturedProject(
 	openProject: (id: string) => void,
 	openDetails: (event: Event, id: string) => void,
 ) {
+	const onOpen = () => openProject(project.id)
+	const onDetails = (event: Event) => openDetails(event, project.id)
+
 	return html`
 		<section class="featured-project">
 			${ProjectCover(project.id)}
@@ -26,10 +29,10 @@ export function FeaturedProject(
 				</div>
 
 				<div class="featured-actions">
-					<button class="hero-button primary" @click=${() => openProject(project.id)}>
+					<button class="hero-button primary" @click=${onOpen}>
 						${playSvg}<span>Open project</span>
 					</button>
-					<button class="hero-button" @click=${(event: Event) => openDetails(event, project.id)}>
+					<button class="hero-button" @click=${onDetails}>
 						${infoSvg}<span>Details</span>
 					</button>
 				</div>

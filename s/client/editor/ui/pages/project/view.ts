@@ -14,7 +14,7 @@ import {TabBar} from "./tabbing/bar/view.js"
 import themeCss from "../../../theme.css.js"
 import type {TourGuide} from "./tour/types.js"
 import {EditTab} from "./tabbing/tabs/edit/view.js"
-import {titleFromId} from "../projects/constants.js"
+import {projectTitle} from "../projects/constants.js"
 import {AudioPanel} from "./tabbing/tabs/audio/view.js"
 import {ProjectNotFoundPage} from "./not-found/view.js"
 import {Strata} from "../../../context/parts/strata.js"
@@ -54,7 +54,7 @@ export const ProjectPage = shadow((router: AppRouter, projectId: string) => {
 		const touring = useSignal(!localStorage.getItem(tourKey))
 		const assistantOpen = useSignal(false)
 
-		const title = titleFromId(projectId)
+		const title = context.strata.metadata.state.name || projectTitle(projectId)
 		const manager = context.tabs
 
 		const active = manager.activeTabId()

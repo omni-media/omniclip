@@ -9,12 +9,15 @@ export function ProjectCard(
 	openProject: (id: string) => void,
 	openDetails: (event: Event, id: string) => void
 ) {
+	const onOpen = () => openProject(project.id)
+	const onDetails = (event: Event) => openDetails(event, project.id)
+
 	return html`
-		<article class="project-card" @click=${() => openProject(project.id)}>
+		<article class="project-card" @click=${onOpen}>
 			<div class="thumbnail">
 				${ProjectCover(project.id)}
 				<span class="duration">${project.duration}</span>
-				<button class="overflow" title="Project details" @click=${(event: Event) => openDetails(event, project.id)}><wa-icon name="ellipsis"></wa-icon></button>
+				<button class="overflow" title="Project details" @click=${onDetails}><wa-icon name="ellipsis"></wa-icon></button>
 			</div>
 
 			<div class="project-body">

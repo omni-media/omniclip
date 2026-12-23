@@ -8,10 +8,10 @@ export type ModalControls<Result> = {
 	cancel: () => void
 }
 
-export type ModalDefinition<Result> = {
+export type ModalDefinition<Result, Context = EditorContext> = {
 	label: Content
 	render: (
-		context: EditorContext,
+		context: Context,
 		controls: ModalControls<Result>
 	) => Content
 }

@@ -22,7 +22,6 @@ export type ProjectPreview = {
 	fps: string
 	edited: string
 	editedRank: number
-	tags: string[]
 	description: string
 }
 
@@ -36,14 +35,12 @@ function deriveProjectPreview(
 	project: Awaited<ReturnType<typeof Strata.loadProjects>>[number],
 ): ProjectPreview {
 	const {id, state} = project
-	const {timeline, outliner} = state.edit.present
+	const {timeline} = state.edit.present
 	const durationSeconds = Math.round(computeItemDuration(timeline.rootId, timeline) / 1000)
-	const tags = outliner.tags.map(tag => tag.label)
 
 	return {
 		id,
-		tags,
-		title: /^[a-f0-9]{32}$/i.test(id) ? `Project ${id.slice(0, 6).toUpperCase()}` : titleFromId(id),
+		title: state.metadata.name || projectTitle(id),
 		duration: formatDuration(durationSeconds),
 		durationSeconds,
 		resolution: state.settings.resolution,
@@ -53,6 +50,10 @@ function deriveProjectPreview(
 		editedRank: state.updatedAt ?? 0,
 		description: `${timeline.items.length} timeline item${timeline.items.length === 1 ? '' : 's'}`
 	}
+}
+
+export function projectTitle(id: string) {
+	return `Project ${id.slice(0, 6).toUpperCase()}`
 }
 
 function formatRelativeEdit(updatedAt: number) {
@@ -75,14 +76,6 @@ function formatRelativeEdit(updatedAt: number) {
 
 	const weeks = Math.floor(elapsedSeconds / week)
 	return weeks === 1 ? 'Edited last week' : `Edited ${weeks} weeks ago`
-}
-
-export function titleFromId(id: string) {
-	return id
-		.split(/[-_ ]+/)
-		.filter(Boolean)
-		.map(word => word[0]?.toUpperCase() + word.slice(1))
-		.join(' ') || 'Untitled Project'
 }
 
 function formatDuration(seconds: number) {

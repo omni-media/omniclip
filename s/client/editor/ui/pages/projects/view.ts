@@ -10,21 +10,24 @@ import {ProjectGrid} from './renderers/grid.js'
 import {FeaturedProject} from './renderers/featured.js'
 import addSvg from '../../icons/gravity-ui/add.svg.js'
 import {Strata} from '../../../context/parts/strata.js'
-import {ProjectDetailsDrawer} from './renderers/drawer.js'
-import exportSvg from '../../icons/gravity-ui/export.svg.js'
-import {loadProjectPreviews, sortLabels, SortMode, ViewMode} from './constants.js'
+import {useProjectDrawer} from './parts/drawer.js'
+import modalCss from '../../../context/parts/modal/modal.css.js'
+import {loadProjectPreviews, sortLabels, SortMode, ViewMode, ProjectPreview} from './constants.js'
 
 import "@awesome.me/webawesome/dist/components/icon/icon.js"
 
 export const ProjectsPage = (router: AppRouter) => shadow(() => {
 	useName('projects')
-	useCss(themeCss, styleCss)
-
+	useCss(themeCss, modalCss, styleCss)
 	const search = useSignal('')
 	const sort = useSignal<SortMode>('recent')
 	const viewMode = useSignal<ViewMode>('grid')
-	const drawerProjectId = useSignal<string | null>(null)
 	const projects = useWait(loadProjectPreviews)
+	const refreshedProjects = useSignal<ProjectPreview[] | null>(null)
+
+	const drawer = useProjectDrawer(async () => {
+		refreshedProjects(await loadProjectPreviews())
+	})
 
 	const openProject = (id: string) => router.go.project(id)
 	const createProject = async() => {
@@ -32,12 +35,14 @@ export const ProjectsPage = (router: AppRouter) => shadow(() => {
 		await Strata.createProject(projectId)
 		router.go.project(projectId)
 	}
-	const openDetails = (event: Event, id: string) => {
-		event.stopPropagation()
-		drawerProjectId(id)
-	}
 
-	return spinner(projects(), projects => {
+	const onSearch = (event: InputEvent) => search((event.target as HTMLInputElement).value)
+	const onSortChange = (event: Event) => sort((event.target as HTMLSelectElement).value as SortMode)
+	const showGrid = () => viewMode('grid')
+	const showList = () => viewMode('list')
+
+	return spinner(projects(), loadedProjects => {
+		const projects = refreshedProjects() ?? loadedProjects
 		const featuredProject = [...projects].sort((a, b) => b.editedRank - a.editedRank)[0]
 		const filteredProjects = projects
 			.filter(project => `${project.title} ${project.id}`.toLowerCase().includes(search().trim().toLowerCase()))
@@ -52,8 +57,6 @@ export const ProjectsPage = (router: AppRouter) => shadow(() => {
 				}
 			})
 
-		const drawerProject = projects.find(project => project.id === drawerProjectId())
-
 		return html`
 			<div class="project-hub">
 				<header class="topbar">
@@ -61,13 +64,12 @@ export const ProjectsPage = (router: AppRouter) => shadow(() => {
 						<span></span>
 						<input
 							.value=${search()}
-							@input=${(event: InputEvent) => search((event.target as HTMLInputElement).value)}
+							@input=${onSearch}
 							placeholder="Search projects..."
 						/>
 					</label>
 
 					<div class="controls">
-						<button class="topbar-button" type="button" disabled title="Import unavailable">${exportSvg}<span>Import</span></button>
 						<button class="topbar-button primary" aria-label="New project" type="button" @click=${createProject}>
 							${addSvg}<span>New project</span>
 						</button>
@@ -75,7 +77,7 @@ export const ProjectsPage = (router: AppRouter) => shadow(() => {
 				</header>
 
 				<main class="hub-content">
-					${featuredProject && !search().trim() ? FeaturedProject(featuredProject, openProject, openDetails) : null}
+					${featuredProject && !search().trim() ? FeaturedProject(featuredProject, openProject, drawer.openDetails) : null}
 
 					<section class="project-library">
 						<header class="section-header">
@@ -88,7 +90,7 @@ export const ProjectsPage = (router: AppRouter) => shadow(() => {
 									<span>Sort</span>
 									<select
 										.value=${sort()}
-										@change=${(event: Event) => sort((event.target as HTMLSelectElement).value as SortMode)}
+										@change=${onSortChange}
 									>
 										${Object.entries(sortLabels).map(([value, label]) => html`
 											<option value=${value}>${label}</option>
@@ -97,14 +99,14 @@ export const ProjectsPage = (router: AppRouter) => shadow(() => {
 								</label>
 
 								<div class="view-toggle">
-									<button title="Grid view" ?data-active=${viewMode() === 'grid'} @click=${() => viewMode('grid')}><wa-icon name="table-cells-large"></wa-icon></button>
-									<button title="List view" ?data-active=${viewMode() === 'list'} @click=${() => viewMode('list')}><wa-icon name="list"></wa-icon></button>
+									<button title="Grid view" ?data-active=${viewMode() === 'grid'} @click=${showGrid}><wa-icon name="table-cells-large"></wa-icon></button>
+									<button title="List view" ?data-active=${viewMode() === 'list'} @click=${showList}><wa-icon name="list"></wa-icon></button>
 								</div>
 							</div>
 						</header>
 
 						${filteredProjects.length
-							? ProjectGrid(filteredProjects, openProject, openDetails, viewMode())
+							? ProjectGrid(filteredProjects, openProject, drawer.openDetails, viewMode())
 							: html`
 								<section class="empty-state">
 									<h2>${projects.length ? "No matching projects" : "No projects yet"}</h2>
@@ -115,14 +117,7 @@ export const ProjectsPage = (router: AppRouter) => shadow(() => {
 
 				</main>
 
-				${drawerProject
-					? ProjectDetailsDrawer(
-							drawerProject,
-							openProject,
-							() => drawerProjectId(null)
-						)
-					: null
-				}
+				${drawer.render(projects, openProject)}
 			</div>
 	`})
 })

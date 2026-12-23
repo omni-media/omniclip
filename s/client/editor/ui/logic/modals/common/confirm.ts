@@ -17,13 +17,13 @@ type ConfirmModalOptions = {
 	confirmVariant?: 'brand' | 'neutral' | 'success' | 'warning' | 'danger'
 }
 
-export const confirmModal = ({
+export const confirmModal = <Context>({
 	title,
 	content,
 	yes = 'Yes',
 	no = 'No',
 	confirmVariant = 'brand',
-}: ConfirmModalOptions): ModalDefinition<true> => ({
+}: ConfirmModalOptions): ModalDefinition<true, Context> => ({
 	label: html`
 		<div class="panel-title">
 			<wa-icon name=${confirmVariant === "danger" ? "trash" : "circle-question"}></wa-icon>

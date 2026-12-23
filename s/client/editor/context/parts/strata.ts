@@ -101,7 +101,10 @@ export class Strata {
 	}
 
 	listen() {
-		this.#stopChanges = this.trunk.on(microbounce(this.save))
+		this.#stopChanges = this.trunk.on(microbounce(async () => {
+			if (await this.store.get())
+				await this.save()
+		}))
 		this.#stopStorage = this.store.onStorageEvent(() => this.vault.load())
 	}
 
