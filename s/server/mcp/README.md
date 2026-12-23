@@ -1,6 +1,6 @@
 # Omniclip MCP
 
-A local stdio MCP server for the browser editor. It reuses Omniclip's revision-checked patches and proxies the visual tools from **claude-video-vision 1.4.0**. Audio understanding is a separate, optional cloud tool. No Qwen or Claude API key is required for visuals or editing.
+A local stdio MCP server for the browser editor. It reuses Omniclip's revision-checked patches and proxies the visual tools from **claude-video-vision 1.4.0**. Audio understanding is a separate, optional cloud tool.
 
 ## Run locally
 
