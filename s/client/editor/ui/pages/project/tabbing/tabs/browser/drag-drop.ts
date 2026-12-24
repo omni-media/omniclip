@@ -12,7 +12,6 @@ type DraggedMedia = {
 type MediaDestination = {
 	library: MediaLibrary
 	folder: MediaItem
-	from?: MediaLibrary
 }
 
 export class MediaDrag {
@@ -55,8 +54,8 @@ export class MediaDrag {
 		this.#scrollFrame = requestAnimationFrame(this.#scroll)
 	}
 
-	target(library: MediaLibrary, folder: () => MediaItem, from?: MediaLibrary) {
-		const destination = () => ({library, folder: folder(), from})
+	target(library: MediaLibrary, folder: () => MediaItem) {
+		const destination = () => ({library, folder: folder()})
 		const controller = this.#drag
 		const dropzone = this.#drag.dropzone(destination)
 		const canDrop = () => !!this.#action(this.#drag.dragging, destination())
@@ -80,7 +79,7 @@ export class MediaDrag {
 	}
 
 	#action(source: DraggedMedia | undefined, target: MediaDestination) {
-		if (!source || (target.from && target.from !== source.library)) return
+		if (!source) return
 		const {item, library} = source
 		if (!item.isKind("file") || !item.specimen.hash) return
 		if (library === target.library)

@@ -2,8 +2,8 @@
 import {html, svg} from "lit"
 import {repeat} from "lit/directives/repeat.js"
 import {CanvasTextMetrics, TextStyle} from "pixi.js"
-import {isHappy} from "@e280/stz"
-import {shadow, useCss, useOnce, useSignal, useMount} from "@e280/sly"
+import {disposer, isHappy} from "@e280/stz"
+import {shadow, useCss, useOnce, useSignal, useMount, useRender} from "@e280/sly"
 import {Item, Media, O, transform, type Transition} from "@omnimedia/omnitool"
 import {components as quayComponents, dom, type MediaFormat, type MediaLibrary} from "@e280/quay"
 
@@ -23,6 +23,7 @@ import {createAiSearch} from "./renderers/search/renderer.js"
 import {Strata} from "../../../../../../context/parts/strata.js"
 import {type MediaItem} from "./views/media-item-preview/view.js"
 import textSvg from "../../../../../icons/gravity-ui/text.svg.js"
+import emptyMediaSvg from "../../../../../icons/empty-media.svg.js"
 import transitionSvg from "../../../../../icons/transition.svg.js"
 import folderSvg from "../../../../../icons/gravity-ui/folder.svg.js"
 import type {EditorContext} from "../../../../../../context/context.js"
@@ -41,9 +42,16 @@ export const BrowserTabPanel = shadow((context: EditorContext) => {
 	}
 
 	const cargo = context.controllers.cargo
+	const render = useRender()
+	useMount(() => disposer().schedule(
+		cargo.projectLibrary.on.refresh.sub(() => render()),
+		cargo.editorLibrary.on.refresh.sub(() => render()),
+	))
+
 	const mediaDrag = useOnce(() => new MediaDrag(cargo.editorLibrary, cargo.projectLibrary, onError))
-	const projectFolder = () => cargo.projectLibrary.trail.signal().at(-1) ?? cargo.projectLibrary.config.root
-	const projectDrop = mediaDrag.target(cargo.projectLibrary, projectFolder, cargo.editorLibrary)
+	const currentFolder = (library: MediaLibrary) => library.trail.signal().at(-1) ?? library.config.root
+	const projectDrop = mediaDrag.target(cargo.projectLibrary, () => currentFolder(cargo.projectLibrary))
+	const allDrop = mediaDrag.target(cargo.editorLibrary, () => currentFolder(cargo.editorLibrary))
 	const aiSearch = useOnce(() => new MediaSearch([cargo.projectLibrary, cargo.editorLibrary]))
 	useMount(() => () => aiSearch.dispose())
 
@@ -215,22 +223,31 @@ export const BrowserTabPanel = shadow((context: EditorContext) => {
 		</div>
 	`
 
-	const renderMediaLibrary = (library: MediaLibrary, drop?: ReturnType<MediaDrag["target"]>) => html`
+	const renderMediaEmptyState = (library: MediaLibrary) => {
+		const items = library.trail.currentFolder
+		if (items.length === 0)
+			return html`<div class="media-empty media-empty-icon">
+				${emptyMediaSvg}
+				<span>No media</span>
+			</div>`
+		if (!items.some(item => library.matches(item)))
+			return html`<div class="media-empty">No media found</div>`
+		return null
+	}
+
+	const renderMediaLibrary = (library: MediaLibrary) => html`
 		<div class="media-library">
 			<div class="folder-toolbar">
 				${Breadcrumb(library, mediaDrag)}
 				<sl-tooltip class="media-tooltip" content="New folder">
 					<button class="new-folder" type="button" aria-label="New folder" @click=${() => {
-						const folder = library.trail.signal().at(-1) ?? library.config.root
+						const folder = currentFolder(library)
 						void library.addFolder(folder).catch(onError)
 					}}><sl-icon name="folder-plus"></sl-icon></button>
 				</sl-tooltip>
 			</div>
-			<quay-browser tiles-only
-				@dragover=${drop?.dragover}
-				@dragleave=${drop?.dragleave}
-				@drop=${drop?.drop}>
-			</quay-browser>
+			<quay-browser tiles-only></quay-browser>
+			${renderMediaEmptyState(library)}
 		</div>
 	`
 
@@ -240,11 +257,18 @@ export const BrowserTabPanel = shadow((context: EditorContext) => {
 				<quay-dropzone group=${`${MEDIA_GROUP}-project`}></quay-dropzone>
 			</sl-tooltip>
 			<wa-details open summary="Project Bin" icon-placement="start" group=${`${MEDIA_GROUP}-project`}
-				?data-drop-target=${projectDrop.hovering}>
+				?data-drop-target=${projectDrop.hovering}
+				@dragover=${projectDrop.dragover}
+				@dragleave=${projectDrop.dragleave}
+				@drop=${projectDrop.drop}>
 				${renderMediaTools("project", cargo.projectLibrary)}
-				${renderMediaLibrary(cargo.projectLibrary, projectDrop)}
+				${renderMediaLibrary(cargo.projectLibrary)}
 			</wa-details>
-			<wa-details summary="All Media" icon-placement="start" group=${`${MEDIA_GROUP}-all`}>
+			<wa-details summary="All Media" icon-placement="start" group=${`${MEDIA_GROUP}-all`}
+				?data-drop-target=${allDrop.hovering}
+				@dragover=${allDrop.dragover}
+				@dragleave=${allDrop.dragleave}
+				@drop=${allDrop.drop}>
 				${renderMediaTools("all", cargo.editorLibrary)}
 				${renderMediaLibrary(cargo.editorLibrary)}
 			</wa-details>
