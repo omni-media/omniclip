@@ -18,7 +18,7 @@ function setup() {
 		{id: "root", kind: Kind.Stack, childrenIds: ["sequence", "other"]},
 		{id: "sequence", kind: Kind.Sequence, childrenIds: ["audio"]},
 		{id: "other", kind: Kind.Sequence, childrenIds: []},
-		{id: "audio", kind: Kind.Audio, duration: 1000, start: 0, mediaHash: "mock", gain: 1},
+		{id: "audio", kind: Kind.Audio, duration: 1000, start: 0, mediaHash: "mock", gain: 1, speed: {rate: 1, preservePitch: false}},
 	]
 	strata.trunk.set(state)
 	const session = {

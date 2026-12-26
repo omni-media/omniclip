@@ -46,13 +46,14 @@ export const splitClip = (
 	offset: Ms,
 ) => {
 	const {start} = getBounds(clip)
+	const speed = Idx.getSpeedRate(clip)
 
 	return {
-		left: {...clip, id: leftId, start, duration: offset},
+		left: {...clip, id: leftId, start: start * speed, duration: offset},
 		right: {
 			...clip,
 			id: rightId,
-			start: start + offset,
+			start: (start + offset) * speed,
 			duration: clip.duration - offset,
 		},
 	}

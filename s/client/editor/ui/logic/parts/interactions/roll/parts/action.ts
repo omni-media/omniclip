@@ -36,10 +36,11 @@ export function roll(
 	))
 	const clampedDelta = ms(Math.max(minDelta, Math.min(maxDelta, delta)))
 	const rightStart = rightBounds.start + clampedDelta
+	const rightSpeed = Idx.getSpeedRate(right)
 
 	return {
 		left: {...left, duration: left.duration + clampedDelta},
-		right: {...right, start: rightStart, duration: rightBounds.end - rightStart},
+		right: {...right, start: rightStart * rightSpeed, duration: rightBounds.end - rightStart},
 	}
 }
 

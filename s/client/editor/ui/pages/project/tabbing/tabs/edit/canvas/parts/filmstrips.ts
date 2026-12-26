@@ -42,7 +42,7 @@ export class TimelineFilmstrips {
 			return
 
 		const entry = this.#entry(clip)
-		this.#sync(entry, range)
+		this.#sync(entry, range, clip)
 
 		ctx.save()
 		ctx.beginPath()
@@ -105,8 +105,8 @@ export class TimelineFilmstrips {
 		return entry
 	}
 
-	#sync(entry: Entry, range: [number, number]) {
-		const frequency = this.#frequencyInSeconds()
+	#sync(entry: Entry, range: [number, number], clip: Idx.VideoItem) {
+		const frequency = this.#frequencyInSeconds() * clip.speed.rate
 		entry.filmstrip?.update({range, frequency})
 	}
 
@@ -122,8 +122,8 @@ export class TimelineFilmstrips {
 		if (visibleLeft >= visibleRight)
 			return null
 
-		const start = clip.start + this.canvas.viewport.xToTime(visibleLeft - renderedLeft)
-		const end = clip.start + this.canvas.viewport.xToTime(visibleRight - renderedLeft)
+		const start = clip.start + this.canvas.viewport.xToTime(visibleLeft - renderedLeft) * clip.speed.rate
+		const end = clip.start + this.canvas.viewport.xToTime(visibleRight - renderedLeft) * clip.speed.rate
 		return [start / 1000, end / 1000] as [number, number]
 	}
 
@@ -136,7 +136,7 @@ export class TimelineFilmstrips {
 		if (clip.duration <= 0)
 			return 0
 
-		return ((time * 1000 - clip.start) / clip.duration) * box.width
+		return ((time * 1000 - clip.start) / (clip.duration * clip.speed.rate)) * box.width
 	}
 
 	#tileWidth(box: TimelineClipBox, clip: Idx.VideoItem) {

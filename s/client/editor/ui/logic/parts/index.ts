@@ -12,6 +12,10 @@ export namespace Idx {
 	export type Struct = Item.Sequence | Item.Stack
 	export type AnyItem = Item.Any
 
+	export function getSpeedRate(item: AnyItem) {
+		return "speed" in item ? item.speed.rate : 1
+	}
+
 	export function isMediaItem(item: AnyItem): item is Extract<AnyItem, {mediaHash: string}> {
 		return "mediaHash" in item
 	}

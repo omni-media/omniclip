@@ -136,27 +136,27 @@ export class TimelineWaveforms {
 
 		const visibleStart = (visibleLeft - renderedLeft) / box.width
 		const visibleEnd = (visibleRight - renderedLeft) / box.width
-		const start = clip.start + clip.duration * visibleStart
-		const end = clip.start + clip.duration * visibleEnd
+		const start = clip.start + clip.duration * clip.speed.rate * visibleStart
+		const end = clip.start + clip.duration * clip.speed.rate * visibleEnd
 		return [start / 1000, end / 1000] as [number, number]
 	}
 
 	#pixelsPerSecond(box: TimelineClipBox, clip: Idx.AudioItem) {
 		if (clip.duration <= 0)
 			return 1
-		return box.width / (clip.duration / 1000)
+		return box.width / (clip.duration * clip.speed.rate / 1000)
 	}
 
 	#tileLeft(box: TimelineClipBox, clip: Idx.AudioItem, startTime: number) {
 		if (clip.duration <= 0)
 			return 0
-		return ((startTime * 1000 - clip.start) / clip.duration) * box.width
+		return ((startTime * 1000 - clip.start) / (clip.duration * clip.speed.rate)) * box.width
 	}
 
 	#tileWidth(box: TimelineClipBox, clip: Idx.AudioItem, tile: WaveformTileData) {
 		if (clip.duration <= 0)
 			return 0
-		return (((tile.endTime - tile.startTime) * 1000) / clip.duration) * box.width
+		return (((tile.endTime - tile.startTime) * 1000) / (clip.duration * clip.speed.rate)) * box.width
 	}
 }
 

@@ -117,6 +117,20 @@ wa-details::part(content) {
 	--inspector-control: #242424;
 }
 
+.speed-controls {
+	display: grid;
+	gap: 6px;
+	color: var(--inspector-muted);
+	font-size: var(--font-size-xs);
+}
+
+.speed-pitch {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 28px;
+}
+
 .visual-properties > wa-details,
 .caption-style-controls > wa-details,
 .advanced-panel,

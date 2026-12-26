@@ -1,6 +1,7 @@
 
 import type {AudioAnalyzeRequest, AudioAnalysis} from '@omnimedia/omniso/mcp/protocol'
 
+import {Idx} from '../editor/ui/logic/parts/index.js'
 import {mediaAnalysisClient} from '../editor/ui/logic/api/api.js'
 import type {EditorContext} from '../editor/context/context.js'
 import {MediaContext} from '../editor/ui/logic/assistant/ui/toolkit/video/context.js'
@@ -15,7 +16,7 @@ export async function analyzeAudio(editor: EditorContext, input: AudioAnalyzeReq
 
 	const {blob, filename, duration} = editor.project.resources.require(item.mediaHash)
 	const start = input.start ?? item.start / 1000
-	const end = input.end ?? (item.start + index.getItemDuration(item.id)) / 1000
+	const end = input.end ?? (item.start + index.getItemDuration(item.id) * Idx.getSpeedRate(item)) / 1000
 
 	if (start < 0 || end <= start || end > duration / 1000)
 		throw new Error('Choose a non-empty audio range within the source, in seconds.')

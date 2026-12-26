@@ -1,9 +1,9 @@
 
 import {deep} from "@e280/stz"
 import {Science, expect, test} from "@e280/science"
-import {Kind, Item, Id} from "@omnimedia/omnitool"
+import {Kind, Item, Id, ms} from "@omnimedia/omnitool"
 
-import {spliceChildren, wrapSiblings} from "./operations.js"
+import {spliceChildren, wrapSiblings, splitClip} from "./operations.js"
 
 const mock = {
 	video: (id: Id) => ({ id, kind: Kind.Video }),
@@ -12,6 +12,14 @@ const mock = {
 }
 
 export default Science.suite({
+	"splitting a sped up clip preserves its source position": test(async () => {
+		const clip: Item.Video = {id: "v", kind: Kind.Video, mediaHash: "media", start: 1000, duration: 4000, speed: {rate: 2, preservePitch: false}}
+		const {left, right} = splitClip(clip, "left", "right", ms(1000))
+		expect(left.duration).is(1000)
+		expect(right.start).is(3000)
+		expect(right.duration).is(3000)
+	}),
+
 	"move item to sequence": test(async () => {
 		const seq = mock.sequence("100", ["1", "2"])
 		const result = spliceChildren(seq.childrenIds, "3", 1)

@@ -3,6 +3,7 @@ import {css, html} from "lit"
 import {shadow, useCss} from "@e280/sly"
 import {Item} from "@omnimedia/omnitool"
 
+import {SpeedControls} from "./speed.js"
 import {TagControls} from "./tags/view.js"
 import {valueOf} from "./filters/utils.js"
 import {controlsStyles} from "./styles.css.js"
@@ -81,7 +82,7 @@ export const audioStyles = css`
 `
 
 export function AudioProperties(context: EditorContext, item: Idx.AudioItem) {
-	const gain = item.gain ?? 1
+	const gain = item.gain
 	const volume = Math.round(gain * 100)
 
 	const setVolume = (value: number) =>
@@ -134,6 +135,7 @@ export const AudioControls = shadow((context: EditorContext, item: Item.Audio) =
 		${ItemControlTabs({
 			properties: html`
 				${AudioProperties(context, item)}
+				${SpeedControls(context, item)}
 				${TagControls(context, item.id)}
 			`,
 			effects: html`
