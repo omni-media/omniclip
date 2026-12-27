@@ -16,6 +16,8 @@ jobs:
     - run: npm ci
     - run: npm run build -s
     - run: npm test
+    - run: npm run prepack
+      working-directory: s/server/mcp
 
     - name: 🚀 npm publish
       uses: JS-DevTools/npm-publish@v3
@@ -23,3 +25,4 @@ jobs:
         package: s/server/mcp/package.json
         token: ${{ secrets.NPM_TOKEN }}
         access: public
+        tag: latest

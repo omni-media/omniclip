@@ -1,6 +1,6 @@
 {
 	"name": "@omnimedia/omniclipmcp",
-	"version": "0.1.1-0",
+	"version": "0.1.1-1",
 	"description": "Local MCP server for the Omniclip editor",
 	"license": "MIT",
 	"type": "module",
