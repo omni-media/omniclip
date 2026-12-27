@@ -1,0 +1,25 @@
+name: 📦 publish MCP to npm
+on:
+  push:
+    tags:
+    - "mcp-v*"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "24"
+
+    - run: npm ci
+    - run: npm run build -s
+    - run: npm test
+
+    - name: 🚀 npm publish
+      uses: JS-DevTools/npm-publish@v3
+      with:
+        package: s/server/mcp/package.json
+        token: ${{ secrets.NPM_TOKEN }}
+        access: public
