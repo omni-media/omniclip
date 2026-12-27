@@ -31,6 +31,7 @@ export default css`
 		border: none;
 		border-radius: 1px;
 		box-shadow: none;
+		cursor: ew-resize;
 	}
 
 	&:focus-within {
