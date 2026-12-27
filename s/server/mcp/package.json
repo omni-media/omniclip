@@ -1,0 +1,22 @@
+{
+	"name": "@omnimedia/omniclipmcp",
+	"version": "0.1.0",
+	"description": "Local MCP server for the Omniclip editor",
+	"license": "MIT",
+	"type": "module",
+	"engines": {"node": ">=24"},
+	"bin": {"omniclipmcp": "build/x/server/mcp/index.js"},
+	"files": ["build"],
+	"scripts": {"prepack": "node build.mjs && tsc -p tsconfig.json"},
+	"dependencies": {
+		"@e280/renraku": "0.6.0-22",
+		"@e280/stz": "^0.4.7",
+		"@fastify/cors": "^11.3.0",
+		"@fastify/websocket": "^11.3.3",
+		"@modelcontextprotocol/sdk": "^1.32.1",
+		"@omnimedia/omniso": "0.1.1-5",
+		"claude-video-vision": "1.4.0",
+		"fastify": "^5.12.3",
+		"zod": "^4.6.0"
+	}
+}

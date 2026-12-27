@@ -1,0 +1,9 @@
+{
+	"extends": "../../../tsconfig.json",
+	"compilerOptions": {
+		"rootDir": "../../",
+		"outDir": "./build/x"
+	},
+	"include": ["./**/*.ts"],
+	"exclude": ["./build"]
+}

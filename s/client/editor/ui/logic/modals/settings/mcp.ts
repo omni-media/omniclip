@@ -32,13 +32,14 @@ export const McpSettings = shadow((context: EditorContext) => {
 			display: none;
 		}
 
-		code {
+		section > code {
 			display: block;
 			background: #141416;
 			padding: 8px;
 			border-radius: 6px;
-			overflow-wrap: anywhere;
-			font-size: 12px;
+			overflow-x: auto;
+			white-space: nowrap;
+			font-size: 11px;
 		}
 	`)
 
@@ -49,7 +50,7 @@ export const McpSettings = shadow((context: EditorContext) => {
 		'codex mcp add omniclip',
 		location.origin !== 'http://127.0.0.1:3000' && `--env OMNICLIP_ORIGIN=${location.origin}`,
 		port !== bridgePort && `--env OMNICLIP_MCP_PORT=${port}`,
-		'-- npx --no-install omniclipmcp'
+		'-- npx -y @omnimedia/omniclipmcp@latest'
 	].filter(Boolean).join(' ')
 
 	const changePort = (event: Event) => {
@@ -84,11 +85,6 @@ export const McpSettings = shadow((context: EditorContext) => {
 				Allow local MCP access
 			</wa-switch>
 
-			<p>
-				Allows your connected agent to inspect media and edit this project.
-				Changes take effect immediately. Access is off by default for each project tab.
-			</p>
-
 			<wa-input
 				label="Bridge port"
 				type="number"
@@ -99,11 +95,6 @@ export const McpSettings = shadow((context: EditorContext) => {
 				?disabled=${mcp.$enabled()}
 				@change=${changePort}
 			></wa-input>
-
-			<p>
-				Run npm link once in your local Omniclip repository, then register using this command.
-				Your agent starts the local server automatically. Nothing is published or downloaded.
-			</p>
 
 			<code>${command}</code>
 

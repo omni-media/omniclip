@@ -2,7 +2,16 @@
 
 A local stdio MCP server for the browser editor. It reuses Omniclip's revision-checked patches and proxies the visual tools from **claude-video-vision 1.4.0**. Audio understanding is a separate, optional cloud tool.
 
-## Run locally
+## Install
+
+Requirements: Node.js 24+, `ffmpeg` and `ffprobe` on PATH. Register the server with Codex or Claude Code:
+
+```sh
+codex mcp add omniclip -- npx -y @omnimedia/omniclipmcp@latest
+claude mcp add omniclip -- npx -y @omnimedia/omniclipmcp@latest
+```
+
+## Develop locally
 
 Requirements: Node.js 24+, `ffmpeg` and `ffprobe` on PATH. Install the repo dependencies and build the editor normally:
 
@@ -21,23 +30,24 @@ claude mcp add omniclip -- npx --no-install omniclipmcp
 
 The package exposes an `omniclipmcp` binary. `--no-install` prevents npx from installing a registry package if the local executable is missing. No npm publication is required. Avoid `npm run` as the MCP transport command: npm's stdout banner can interfere with the protocol.
 
-Start Omniclip's normal app server, then open an existing project:
+Open an Omniclip project. For a local development server, use:
 
 ```text
 http://127.0.0.1:3000/editor/#/project/your-project-id
 ```
 
-In Settings → MCP, enable **Allow local MCP access**. The bridge port defaults to `3789`; change it while access is disabled if your MCP process uses another port. The section shows connection status and a copyable Codex registration command using the locally linked executable. Access starts disabled for each project tab and takes effect immediately, independently of Apply/Cancel for sequence settings. One connected project tab is allowed per bridge. The browser reconnects if the MCP process restarts. Turn the toggle off or close the tab to disconnect. Chromium may request permission for local-network access; grant it only to the editor you intend to connect. No URL parameter is required.
+In Settings → MCP, enable **Allow local MCP access**. The bridge port defaults to `3789`; change it while access is disabled if your MCP process uses another port. The section shows connection status and a copyable Codex registration command. Access starts disabled for each project tab and takes effect immediately, independently of Apply/Cancel for sequence settings. One connected project tab is allowed per bridge. The browser reconnects if the MCP process restarts. Turn the toggle off or close the tab to disconnect. Chromium may request permission for local-network access; grant it only to the editor you intend to connect. No URL parameter is required.
 
 The bridge binds **127.0.0.1 only** and accepts the exact editor origin configured by `OMNICLIP_ORIGIN` (default `http://127.0.0.1:3000`). There is no account authentication on this local connection. Do not expose the port remotely. For another app origin, set that environment variable on the MCP process; the browser URL and configured origin must match exactly. HTTPS-hosted browsers may restrict the local HTTP/WebSocket connection; use localhost for initial browser testing. Only one MCP process can bind a given port; running both clients simultaneously requires distinct `OMNICLIP_MCP_PORT` values and matching browser tabs.
 
-Install the [Omniclip MCP skill](skills/omniclip/SKILL.md) by copying its `omniclip` folder into the client's skills directory (`.agents/skills` for Codex projects, `.claude/skills` for Claude Code projects). The MCP server also supplies its tool instructions and the shared Omniclip editor guide during initialization. It does not depend on Claude's slash commands, subagents or plugin installer. You do not need a second video-vision MCP registration.
+The MCP server supplies the Omniclip MCP, editor and Omnitool timeline guides during initialization. The `read_timeline_skill` tool provides referenced timeline files on demand. No separate skill installation or second video-vision MCP registration is required.
 
 ## Tools
 
 | Tool | Purpose |
 | --- | --- |
 | `read_project_context` | Project settings, current timeline, revision, selection, playhead, source metadata and kind names |
+| `read_timeline_skill` | Omnitool timeline references and catalogs |
 | `update_settings` | Update specified project settings and return fresh context; separate from timeline undo history |
 | `create_item` | New opaque timeline item ID |
 | `patch_timeline` | Existing atomic patch implementation; returns fresh context on success or revision mismatch |

@@ -1,5 +1,8 @@
 
-import type {infer as Infer} from 'zod'
+import {fileURLToPath} from 'node:url'
+import {z, type infer as Infer} from 'zod'
+import {readFile, realpath} from 'node:fs/promises'
+import {isAbsolute, relative, resolve, sep} from 'node:path'
 import type {TimelinePatch} from '@omnimedia/omniso/timeline'
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js'
 import type {ProjectSettingsUpdate} from '@omnimedia/omniso/settings'
@@ -9,7 +12,7 @@ import type {AudioAnalyzeRequest} from '@omnimedia/omniso/mcp/protocol'
 import {editorTools} from './tools.js'
 import {EditorBridge} from './bridge/node.js'
 import type {connectVision} from './vision.js'
-import {mcpInstructions} from './instructions.js'
+import {mcpInstructions, timelineSkill} from './instructions.js'
 
 type Vision = Awaited<ReturnType<typeof connectVision>>
 type EditorToolInput = Infer<typeof editorTools[number]['inputSchema']>
@@ -19,6 +22,22 @@ export function createMcpServer(bridge: EditorBridge, vision: Vision) {
 		{name: 'omniclip', version: '0.1.0'},
 		{instructions: mcpInstructions}
 	)
+
+	server.registerTool('read_timeline_skill', {
+		description: 'Read an Omnitool timeline skill file, such as references/animation.md or assets/transitions.json.',
+		inputSchema: z.object({path: z.string().describe('Path relative to the timeline skill directory')})
+	}, async ({path}) => {
+		try {
+			const root = await realpath(fileURLToPath(timelineSkill))
+			const file = await realpath(resolve(root, path))
+			const within = relative(root, file)
+			if (!within || within === '..' || within.startsWith(`..${sep}`) || isAbsolute(within))
+				throw new Error('Invalid timeline skill path')
+			return {content: [{type: 'text', text: await readFile(file, 'utf8')}]}
+		} catch {
+			return {isError: true, content: [{type: 'text', text: 'Timeline skill file not found or invalid.'}]}
+		}
+	})
 
 	const executeEditorTool = async (
 		name: string,
