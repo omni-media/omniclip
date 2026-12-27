@@ -1,13 +1,21 @@
 {
 	"name": "@omnimedia/omniclipmcp",
-	"version": "0.1.0",
+	"version": "0.1.1-0",
 	"description": "Local MCP server for the Omniclip editor",
 	"license": "MIT",
 	"type": "module",
-	"engines": {"node": ">=24"},
-	"bin": {"omniclipmcp": "build/x/server/mcp/index.js"},
-	"files": ["build"],
-	"scripts": {"prepack": "node build.mjs && tsc -p tsconfig.json"},
+	"engines": {
+		"node": ">=24"
+	},
+	"bin": {
+		"omniclipmcp": "build/x/server/mcp/index.js"
+	},
+	"files": [
+		"build"
+	],
+	"scripts": {
+		"prepack": "node build.mjs && tsc -p tsconfig.json"
+	},
 	"dependencies": {
 		"@e280/renraku": "0.6.0-22",
 		"@e280/stz": "^0.4.7",
