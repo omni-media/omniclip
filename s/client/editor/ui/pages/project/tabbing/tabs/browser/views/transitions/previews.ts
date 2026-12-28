@@ -1,5 +1,5 @@
 
-import {Assets, type Renderer, type Texture} from "pixi.js"
+import {Assets, RendererType, type Renderer, type Texture} from "pixi.js"
 import {makeTransition, type TransitionName} from "@omnimedia/omnitool"
 
 const width = 160
@@ -89,6 +89,10 @@ export function createTransitionPreviews(renderer: Renderer) {
 	let loading = false
 	return {
 		observe(canvas: HTMLCanvasElement) {
+			if (renderer.type !== RendererType.WEBGL) {
+				canvas.style.background = 'center / cover url("/assets/transitions/day.webp")'
+				return () => { canvas.style.background = "" }
+			}
 			if (!loading) {
 				loading = true
 				Promise.all(["day", "sunset"].map(name =>
