@@ -27,22 +27,22 @@ export const EditorApp = (router: AppRouter) => shadowElement(() => {
 	}
 
 	return ShinyDrawer.with({
-		props: [{button: true, control: drawer}],
+		props: [{control: drawer}],
 		attrs: {
 			"data-editor": router.$hash().startsWith("project/"),
 			"data-projects": router.$hash() === "projects",
 		},
 		children: html`
-			<span slot="button" class="navigation-trigger" title="Open navigation">
-			<span class="navigation-label">Open navigation</span>
-			<span class="editor-menu-brand" aria-hidden="true">
-				<picture>
-					<source media="(max-width: 1023px)" srcset="/assets/logos/master/symbol-white.svg" />
-					<img src="/assets/logos/master/horizontal-white.svg" alt="" />
-				</picture>
-				<svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
-			</span>
-			</span>
+			<button slot="plate" class="navigation-trigger" title="Open navigation" @click=${drawer.open}>
+				<span class="navigation-label">Open navigation</span>
+				<span class="editor-menu-brand" aria-hidden="true">
+					<picture>
+						<source media="(max-width: 1023px)" srcset="/assets/logos/master/symbol-white.svg" />
+						<img src="/assets/logos/master/horizontal-white.svg" alt="" />
+					</picture>
+					<svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+				</span>
+			</button>
 
 			<nav>
 				<h2>

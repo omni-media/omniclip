@@ -21,7 +21,13 @@ export default css`@layer view {
 	--slate-bg: #151515;
 }
 
-[view="shiny-drawer"]::part(button) {
+.navigation-trigger {
+	position: absolute;
+	left: 0;
+	z-index: 9;
+	border: none;
+	cursor: pointer;
+	font: inherit;
 	top: 6px;
 	width: auto;
 	height: 28px;
@@ -32,12 +38,11 @@ export default css`@layer view {
 	color: #777;
 	background: transparent;
 	border-radius: 5px;
-	opacity: 1;
 	transition: background 0.12s ease, color 0.12s ease;
 }
 
 @media (min-width: 1024px) {
-	[view="shiny-drawer"][data-editor]::part(button) {
+	[view="shiny-drawer"][data-editor] > .navigation-trigger {
 		top: 7px;
 		margin-left: 7px;
 		width: 131px;
@@ -50,20 +55,16 @@ export default css`@layer view {
 	}
 }
 
-[view="shiny-drawer"][data-projects]::part(button) {
+[view="shiny-drawer"][data-projects] > .navigation-trigger {
 	top: 15px;
 }
 
-[view="shiny-drawer"]::part(button):hover {
+.navigation-trigger:hover {
 	color: #aaa;
 	background: #ffffff09;
 }
 
-[view="shiny-drawer"]::part(button):focus-visible { outline: 2px solid #89b6ff; outline-offset: 2px; }
-
-[view="shiny-drawer"]:state(opened)::part(button) {
-	display: none;
-}
+.navigation-trigger:focus-visible { outline: 2px solid #89b6ff; outline-offset: 2px; }
 
 [view="shiny-drawer"]::part(tray) {
 	width: min(232px, calc(100% - var(--button-size)));
@@ -84,7 +85,6 @@ export default css`@layer view {
 	backdrop-filter: none;
 }
 
-.navigation-trigger { display: flex; align-items: center; }
 .navigation-label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .editor-menu-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: #d5d5d5; }
 .editor-menu-brand img, nav h2 img { display: block; width: auto; height: 16px; }
