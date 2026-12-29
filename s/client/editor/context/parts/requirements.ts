@@ -29,6 +29,7 @@ export async function setupRequirements(projectId: string) {
 		player,
 		driver,
 		toasts,
+		resolvePreview: hash => cargo.editorLibrary.findByHash(hash)?.specimen.previewUrl ?? null,
 		resolveMedia: item => "mediaHash" in item
 			? project.resources.get(item.mediaHash) ?? null
 			: null,

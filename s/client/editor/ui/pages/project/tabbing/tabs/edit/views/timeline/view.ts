@@ -72,6 +72,7 @@ export const TimelineArea = shadow((context: EditorContext) => {
 		}
 
 		const unsubs = [
+			context.controllers.cargo.editorLibrary.on.refresh.sub(timelineCanvas.scheduleDraw),
 			timelineCanvas.drawn.on(afterDraw),
 			session.viewport.$scrollLeft.on(scrollLeft),
 			session.viewport.$scrollLeft.on(timelineCanvas.scheduleDraw),

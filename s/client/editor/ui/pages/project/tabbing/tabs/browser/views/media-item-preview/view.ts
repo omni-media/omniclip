@@ -55,9 +55,6 @@ export const MediaItemPreview = shadow((options: MediaItemPreviewOptions) => {
 		if (gifPreview)
 			return GifPreview({src: gifPreview, label: item.specimen.label})
 
-		if (item.specimen.previewUrl)
-			return html`<img src=${item.specimen.previewUrl} alt=${item.specimen.label} draggable="false" />`
-
 		if (item.specimen.format === "video" && item.specimen.hash)
 			return VideoPreview({
 				library: options.library,
@@ -65,6 +62,9 @@ export const MediaItemPreview = shadow((options: MediaItemPreviewOptions) => {
 				mime: item.specimen.mime ?? "",
 				label: item.specimen.label,
 			})
+
+		if (item.specimen.previewUrl)
+			return html`<img src=${item.specimen.previewUrl} alt=${item.specimen.label} draggable="false" />`
 
 		return options.library.config.renderIcon(item, false)
 	}

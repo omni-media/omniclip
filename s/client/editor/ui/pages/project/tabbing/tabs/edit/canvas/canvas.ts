@@ -28,6 +28,7 @@ type EditCanvasDeps = {
 	player: VideoPlayer
 	driver: Driver
 	resolveMedia: (item: Item.Any) => Resource.Media | null
+	resolvePreview: (hash: string) => string | null
 }
 
 type CursorIcon = ToolName

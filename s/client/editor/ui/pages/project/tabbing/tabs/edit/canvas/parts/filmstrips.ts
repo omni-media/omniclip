@@ -14,6 +14,8 @@ type Tile = {
 type Entry = {
 	filmstrip: Filmstrip | null
 	tiles: Tile[]
+	preview?: HTMLImageElement | undefined
+	previewUrl?: string | undefined
 }
 
 const THUMB_WIDTH_PX = 100
@@ -44,10 +46,32 @@ export class TimelineFilmstrips {
 		const entry = this.#entry(clip)
 		this.#sync(entry, range, clip)
 
+		if (!entry.tiles.length) {
+			const url = this.canvas.deps.resolvePreview(clip.mediaHash)
+			if (url && entry.previewUrl !== url) {
+				entry.previewUrl = url
+				const image = new Image()
+				image.onload = () => { entry.preview = image; this.canvas.scheduleDraw() }
+				image.src = url
+			}
+		}
+
 		ctx.save()
 		ctx.beginPath()
 		ctx.rect(box.x, box.y, box.width, box.height)
 		ctx.clip()
+
+
+		if (!entry.tiles.length && entry.preview) {
+			const image = entry.preview
+			const scale = Math.max(THUMB_WIDTH_PX / image.width, box.height / image.height)
+			const width = THUMB_WIDTH_PX / scale, height = box.height / scale
+			const left = this.#tileLeft(box, clip, range[0])
+			const right = this.#tileLeft(box, clip, range[1])
+			for (let x = left; x < right; x += THUMB_WIDTH_PX)
+				ctx.drawImage(image, (image.width - width) / 2, (image.height - height) / 2, width, height,
+					box.x + x, box.y, THUMB_WIDTH_PX, box.height)
+		}
 
 		for (const tile of entry.tiles) {
 			const x = box.x + this.#tileLeft(box, clip, tile.time)
@@ -78,8 +102,7 @@ export class TimelineFilmstrips {
 		Filmstrip.init(media.url, {
 			frequency: this.#frequencyInSeconds(),
 			onPlaceholders: times => {
-				if (entry.tiles.length === 0)
-					return
+				if (!entry.tiles.length) return
 
 				entry.tiles = times.map(time => ({
 					time,
@@ -87,7 +110,8 @@ export class TimelineFilmstrips {
 				}))
 				this.canvas.scheduleDraw()
 			},
-			onChange: async tiles => {
+			onChange: tiles => {
+				entry.preview = undefined
 				entry.tiles = tiles.map(({canvas, time}) => ({canvas: canvas.canvas, time}))
 				this.canvas.scheduleDraw()
 			},

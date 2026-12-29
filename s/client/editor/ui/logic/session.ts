@@ -60,6 +60,7 @@ export class OmniSession {
 		driver: Driver,
 		toasts: ToastManager,
 		resolveMedia: (item: Item.Any) => Resource.Media | null,
+		resolvePreview: (hash: string) => string | null,
 	}) {
 		this.canvas = new TimelineCanvas({
 			session: this,
@@ -68,6 +69,7 @@ export class OmniSession {
 			driver: this.deps.driver,
 			settings: this.deps.strata.settings,
 			resolveMedia: this.deps.resolveMedia,
+			resolvePreview: this.deps.resolvePreview,
 		})
 		this.stage = new Stage(this)
 		this.playback = new Playback(this.deps.player)
