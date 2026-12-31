@@ -1,25 +1,26 @@
 
 import {signal} from "@e280/strata"
-import {Kimura} from "@omnimedia/kimura"
-import {transform as makeTransform} from "@omnimedia/omnitool"
-import {Container, FederatedPointerEvent, Ticker} from "pixi.js"
-import {Id, Item, Kind, TimelineFile, type Driver, mat6ToTransform, type Transform, type TransformAnimation} from "@omnimedia/omnitool"
+import {Kimura, type TransformDelta} from "@omnimedia/kimura"
+import {Container, FederatedPointerEvent, Sprite, Text, Ticker} from "pixi.js"
+import {combineTransforms, type Id, type Item, type Driver, type Transform, type VisualAnimatableItem} from "@omnimedia/omnitool"
 
 import {OmniSession} from "../session.js"
-import {add, update} from "./mutate.js"
-import {Idx} from "./index.js"
-import {
-	ANIMATION_CHANNELS,
-	cloneAnimation,
-	setAnimationKeyframe,
-} from "../../pages/project/tabbing/tabs/inspector/views/controls/keyframes/utils.js"
 
-type StageItem = Idx.VideoItem | Item.Text
+function transformAfterDrag(object: Container, transform: Transform, delta: TransformDelta, origin: [number, number]): Transform {
+	const bounds = object instanceof Sprite ? object.texture.orig
+		: object instanceof Text ? object.bounds : object.getLocalBounds()
+	const end = object.toGlobal({x: bounds.width * origin[0], y: bounds.height * origin[1]})
+	const start = delta.matrix.applyInverse(end)
+	return combineTransforms(transform, [
+		[end.x - start.x, end.y - start.y], delta.scale, delta.rotation * 180 / Math.PI,
+	])
+}
 
 export class Stage {
 	kimura
 
 	compositor: Driver["compositor"]
+	#drag?: {object: Container, crop: number[], delta?: TransformDelta}
 	#viewerZoom = 1
 	#ticker = new Ticker()
 	#active: {id: Id, object: Container} | null = null
@@ -29,7 +30,16 @@ export class Stage {
 	constructor(private session: OmniSession) {
 		this.compositor = session.deps.driver.compositor
 		this.compositor.pixi.stage.sortableChildren = true
-		this.kimura = new Kimura({stage: this.compositor.pixi.stage})
+		this.kimura = new Kimura({
+			stage: this.compositor.pixi.stage,
+			onTransform: delta => { if (this.#drag) this.#drag.delta = delta },
+		})
+		this.compositor.pixi.stage.onRender = () => {
+			if (!this.#active || this.kimura.isDragging) return
+			const crop = this.kimura.crop
+			this.kimura.group = [this.#active.object]
+			this.kimura.crop = crop
+		}
 		this.$preserveAspectRatio.on(value => {this.kimura.preserveAspectRatio = value})
 
 		this.kimura.stageWidth = this.compositor.pixi.renderer.width
@@ -114,6 +124,9 @@ export class Stage {
 		this.compositor.pixi.stage.on("pointerdown", () => {
 			if (this.kimura.isDragging && this.session.playback.$isPlaying())
 				this.session.playback.pause()
+			const object = this.#active?.object
+			if (!object || !this.kimura.isDragging) return
+			this.#drag = {object, crop: this.kimura.crop}
 			this.#ticker.start()
 		})
 
@@ -124,7 +137,7 @@ export class Stage {
 	#activate({id, object, event}: {id: Id, object: Container, event?: FederatedPointerEvent}) {
 		this.#active = {id, object}
 
-		const item = this.session.index.getItem<StageItem>(id)
+		const item = this.session.index.getItem<VisualAnimatableItem>(id)
 		const spatial = this.session.index.getItemMaybe<Item.Spatial>(item.spatialId)
 
 		const stage = this.compositor.pixi.stage
@@ -144,63 +157,25 @@ export class Stage {
 	}
 
 	#commitActiveTransform() {
-		if (!this.#active)
-			return
+		const drag = this.#drag
+		this.#drag = undefined
+		this.#ticker.stop()
+		if (!drag || drag.object !== this.#active?.object) return
 
 		const {id, object} = this.#active
-		const transform = mat6ToTransform(object.localTransform)
 		const crop = this.kimura.crop
+		const {delta} = drag
+		const cropped = crop.some((v, i) => v !== drag.crop[i])
+		if (!delta && !cropped) return
 
-		this.session.timeline.mutate(state => this.#saveTransform(state, id, transform, crop))
+		const {index} = this.session
+		const item = index.getItem<VisualAnimatableItem>(id)
+		const laneStart = index.getItemLaneStart(id, this.session.$viewedItemId())
+		const time = Math.max(0, Math.min(item.duration, this.session.$playhead() - laneStart))
+		const edit = this.session.transformAt(item, time)
+		const next = delta && transformAfterDrag(object, edit.transform, delta, edit.spatial?.origin ?? [0.5, 0.5])
+		edit.save(next, cropped ? crop : undefined)
 		this.#render()
-		this.#ticker.stop()
-	}
-
-	#saveTransform(state: TimelineFile, itemId: Id, transform: Transform, crop: Item.Spatial["crop"]) {
-		const item = this.session.index.getItem<StageItem>(itemId)
-		const spatialId = item.spatialId ?? this.session.getId()
-		const spatial = this.session.index.getItemMaybe<Item.Spatial>(spatialId)
-		const animation = (item.animationIds ?? [])
-			.map(id => this.session.index.getItemMaybe<Item.Animation>(id))
-			.find(entry => entry?.anims.transform)
-
-		if (!spatial)
-			add(state, {
-				crop,
-				id: spatialId,
-				enabled: true,
-				kind: Kind.Spatial,
-				transform: animation ? makeTransform() : transform
-			})
-		else if (animation)
-			update(state, spatialId, {crop, enabled: true})
-		else
-			update(state, spatialId, {transform, crop, enabled: true})
-
-		if (animation)
-			this.#saveAnimatedTransform(state, animation, item, transform)
-
-		if (!item.spatialId)
-			update(state, itemId, {spatialId})
-	}
-
-	#saveAnimatedTransform(
-		state: TimelineFile,
-		animation: Item.Animation,
-		item: StageItem,
-		transform: Transform,
-	) {
-		const nextAnimation = cloneAnimation(animation.anims.transform as TransformAnimation)
-		const laneStart = this.session.index.getItemLaneStart(item.id, this.session.$viewedItemId())
-		const localTime = Math.min(item.duration, Math.max(0, this.session.$playhead() - laneStart))
-
-		for (const {path} of ANIMATION_CHANNELS)
-			setAnimationKeyframe(nextAnimation, path, transform, localTime)
-
-		update(state, animation.id, {
-			anims: {...animation.anims, transform: nextAnimation},
-			enabled: true,
-		} as Partial<Item.Animation>)
 	}
 }
 

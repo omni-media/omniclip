@@ -1,7 +1,7 @@
 
 import {html} from 'lit'
 import {shadow, useCss} from '@e280/sly'
-import {Item, type Transform, resolveTransformAnimation, transform} from "@omnimedia/omnitool"
+import {Item} from "@omnimedia/omnitool"
 
 import styleCss from './style.css.js'
 import {controlsStyles} from '../styles.css.js'
@@ -10,7 +10,7 @@ import type {Idx} from '../../../../../../../../logic/parts/index.js'
 import keyframesSvg from '../../../../../../../../icons/keyframes.svg.js'
 import {EditorContext} from '../../../../../../../../../context/context.js'
 import rotateSvg from '../../../../../../../../icons/material-design-icons/rotate.svg.js'
-import {ANIMATION_CHANNELS, getTrack, setAnimationKeyframe, SpatialLike, clamp, type AnimatableProperty} from '../keyframes/utils.js'
+import {getTrack, SpatialLike, clamp, type AnimatableProperty} from '../keyframes/utils.js'
 
 import "@awesome.me/webawesome/dist/components/icon/icon.js"
 import "@awesome.me/webawesome/dist/components/number-input/number-input.js"
@@ -24,44 +24,20 @@ export const TransformControls = shadow((context: EditorContext, item: Item.Text
 	const preserveAspectRatio = context.session.stage.$preserveAspectRatio
 
 	const enabled = !!spatial && spatial.enabled !== false
-	const animationItem = (item.animationIds ?? [])
-		.map(id => index.getItemMaybe<Item.Animation>(id))
-		.find(animation => animation?.anims.transform)
 
 	const playhead = context.session.$playhead()
 	const laneStart = context.session.index.getItemLaneStart(item.id, context.session.$viewedItemId())
 	const localTime = clamp(playhead - laneStart, 0, item.duration)
 
+	const {animation: animationItem, transform: current, save: updateTransform, setKeyframes} = context.session.transformAt(item, localTime)
 	const animation = animationItem?.anims.transform
-
-	const [position, scale, rotation] = spatial
-		? animation ? resolveTransformAnimation(localTime, animation) : spatial.transform
-		: transform()
+	const [position, scale, rotation] = current
 
 	const hasKeyframeAtTime = (property: AnimatableProperty) =>
 		!!animation && getTrack(animation, property).some(([time]) => time === localTime)
 
-	const toggleKeyframe = (property: AnimatableProperty) => {
-		const transform: Transform = [position, scale, rotation]
-		context.session.updateTransformAnimation(item, transform, draft => {
-			setAnimationKeyframe(draft, property, transform, localTime, !hasKeyframeAtTime(property))
-		})
-	}
-
-	const updateTransform = (next: Transform) => {
-		if (!spatial)
-			return
-
-		if (!animation) {
-			session.edit(o => o.set<Item.Spatial>(spatial.id, {transform: next}))
-			return
-		}
-
-		context.session.updateTransformAnimation(item, next, draft => {
-			for (const {path} of ANIMATION_CHANNELS)
-				setAnimationKeyframe(draft, path, next, localTime)
-		})
-	}
+	const toggleKeyframe = (property: AnimatableProperty) =>
+		setKeyframes([property], !hasKeyframeAtTime(property))
 
 	const onEnableTransform = (e: Event) => {
 		const target = e.target as HTMLInputElement

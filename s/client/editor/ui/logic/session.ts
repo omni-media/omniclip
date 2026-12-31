@@ -2,8 +2,7 @@
 import {hex, microbounce} from "@e280/stz"
 import type {Transcription} from "@omnimedia/omnitool"
 import {afterEffect, derived, signal} from "@e280/strata"
-import {anim, transform as makeTransform} from "@omnimedia/omnitool"
-import {visualAnimations, ms, Ms, type Transform, type TransformAnimation, computeItemDuration, ContainerItem, Driver, Id, Item, Kind, O, Resource, TimelineFile, TransitionName, VideoPlayer} from "@omnimedia/omnitool"
+import {ms, Ms, type VisualAnimatableItem, computeItemDuration, ContainerItem, Driver, Id, Item, Kind, O, Resource, TimelineFile, TransitionName, VideoPlayer} from "@omnimedia/omnitool"
 
 import {Stage} from "./parts/stage.js"
 import {Tool} from "./parts/modes/tool.js"
@@ -27,11 +26,10 @@ import {TimelineCanvas} from "../pages/project/tabbing/tabs/edit/canvas/canvas.j
 import {PIXELS_PER_MILLISECOND} from "../pages/project/tabbing/tabs/edit/constants.js"
 import {TimelineClipBox} from "../pages/project/tabbing/tabs/edit/canvas/draw/clip.js"
 import {copyClip, removeTree, replaceChild, splitClip, wrapChild} from "./parts/operations/operations.js"
-import {
-	cloneAnimation,
-	hasAnyKeyframes,
-	type SpatialLike,
-} from "../pages/project/tabbing/tabs/inspector/views/controls/keyframes/utils.js"
+import {changedChannels, editKeyframes, type AnimatableProperty} from "./parts/keyframes.js"
+import {hasTransformKeyframes, resolveTransformAnimation, transform as identity, type Transform, type TransformAnimation} from "@omnimedia/omnitool"
+
+type Animated = Item.Animation & {anims: {transform: TransformAnimation}}
 
 export class OmniSession {
 	#index
@@ -386,63 +384,71 @@ export class OmniSession {
 		this.viewport.setMinZoom(this.#computeMinZoom())
 	}
 
-	updateTransformAnimation(
-		item: Item.Text | Item.Caption | Idx.VideoItem | Item.Image,
-		transform: Transform,
-		mutateAnimation: (draft: TransformAnimation) => void,
-	) {
-		this.edit(omni => {
-			const spatial = this.index.getItemMaybe<SpatialLike>(item.spatialId) ?? omni.spatial()
-			const animation = (item.animationIds ?? [])
-				.map(id => this.index.getItemMaybe<Item.Animation>(id))
-				.find(animation => animation?.anims.transform)
-			const draft = animation?.anims.transform
-				? cloneAnimation(animation.anims.transform)
-				: anim.transform(visualAnimations.transform.defaultTerp, [])
+	transformAt(item: VisualAnimatableItem, time: number) {
+		const spatial = this.index.getItemMaybe<Item.Spatial>(item.spatialId)
+		const ids = item.animationIds ?? []
+		const animations = ids.map(id => this.index.getItemMaybe<Item.Animation>(id))
+			.filter((animation): animation is Animated =>
+				!!animation?.anims.transform && animation.enabled !== false &&
+				!animation.anims.transform.additive && hasTransformKeyframes(animation.anims.transform))
 
-			mutateAnimation(draft)
+		const animation = animations.at(-1)
+		const base = spatial && spatial.enabled !== false ? spatial.transform : identity()
+		const transform = animations.reduce(
+			(value, entry) => resolveTransformAnimation(time, entry.anims.transform, value), base)
 
-			const state = omni.timeline
-			if (item.spatialId !== spatial.id)
-				update(state, item.id, {spatialId: spatial.id})
+		const writeKeys = (state: TimelineFile, paths: readonly AnimatableProperty[], values: Transform, enabled = true) => {
+			if (!paths.length) return
 
-			if (hasAnyKeyframes(draft)) {
-				if (animation) {
-					update(state, animation.id, {
-						anims: {...animation.anims, transform: draft},
-						enabled: true
-					})
-				}
-				else {
-					const animationId = this.getId()
-					add(state, {
-						id: animationId,
-						kind: Kind.Animation,
-						anims: {transform: draft},
-						enabled: true,
-					})
-					update(state, item.id, {
-						animationIds: [...(item.animationIds ?? []), animationId],
-					})
-				}
-				update(state, spatial.id, {transform: makeTransform()})
+			const track = editKeyframes(animation?.anims.transform, time, values, paths, enabled)
+			const {transform: _previous, ...otherAnims} = animation?.anims ?? {}
+			const anims = track ? {...otherAnims, transform: track} : otherAnims
+
+			const shared = animation && state.items.some(other => other.id !== item.id &&
+				"animationIds" in other && other.animationIds?.includes(animation.id))
+
+			if (!track && animation && !Object.keys(anims).length) {
+				if (!shared) remove(state, animation.id)
+				update(state, item.id, {animationIds: ids.filter(id => id !== animation.id)})
 				return
 			}
 
-			if (animation) {
-				const {transform: _removed, ...anims} = animation.anims
-				if (Object.keys(anims).length)
-					update(state, animation.id, {anims})
-				else {
-					remove(state, animation.id)
-					update(state, item.id, {
-						animationIds: (item.animationIds ?? []).filter(id => id !== animation.id),
-					})
-				}
+			if (animation && !shared) {
+				update(state, animation.id, {anims})
+				return
 			}
 
-			update(state, spatial.id, {transform})
+			const id = this.getId()
+			add(state, {...animation, id, kind: Kind.Animation, anims})
+			update(state, item.id, {
+				animationIds: animation ? ids.map(key => key === animation.id ? id : key) : [...ids, id],
+			})
+		}
+
+		const setKeyframes = (paths: readonly AnimatableProperty[], enabled = true) =>
+			this.timeline.mutate(state => writeKeys(state, paths, transform, enabled))
+
+		const save = (next?: Transform, crop?: Item.Spatial["crop"]) => this.timeline.mutate(state => {
+			if (next && animation)
+				writeKeys(state, changedChannels(transform, next), next)
+
+			const transformPatch = next && !animation ? {transform: next, enabled: true} : undefined
+			if (!crop && !transformPatch) return
+
+			const patch: Partial<Item.Spatial> = {...transformPatch, ...(crop && {crop})}
+			const shared = spatial && state.items.some(other => other.id !== item.id &&
+				"spatialId" in other && other.spatialId === spatial.id)
+			if (spatial && !shared) {
+				update(state, spatial.id, patch)
+				return
+			}
+
+			const id = this.getId()
+			add(state, {kind: Kind.Spatial, transform: identity(), ...spatial, ...patch, id})
+			update(state, item.id, {spatialId: id})
 		})
+
+		return {transform, animation, spatial, save, setKeyframes}
 	}
 
 	stepPlayheadFrame(direction: -1 | 1) {

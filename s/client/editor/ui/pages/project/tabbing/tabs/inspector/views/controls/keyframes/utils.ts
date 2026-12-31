@@ -1,36 +1,12 @@
+import type {Item, Keyframes, TransformAnimation} from "@omnimedia/omnitool"
+import {ANIMATION_CHANNELS, getTrack} from "../../../../../../../../logic/parts/keyframes.js"
 
-import {Item, visualAnimations, type Keyframes, type Transform, type TransformAnimation} from "@omnimedia/omnitool"
-
+export {ANIMATION_CHANNELS, getTrack, type AnimatableProperty} from "../../../../../../../../logic/parts/keyframes.js"
 export {clamp} from '../../../../../utils/math.js'
-
 export type SpatialLike = Item.Spatial
-type TransformChannel = Extract<typeof visualAnimations.transform.channels[number], {readonly path: string}>
-
-export const ANIMATION_CHANNELS = visualAnimations.transform.channels.filter(
-	(channel): channel is TransformChannel => !!channel.path,
-)
-export type AnimatableProperty = TransformChannel['path']
 
 const titleCase = (text: string) =>
 	text.replaceAll('.', ' ').replace(/\b\w/g, letter => letter.toUpperCase())
-
-const getByPath = <T>(source: unknown, path: string) =>
-	path.split('.').reduce<any>((value, key) => value?.[key], source) as T
-
-export const transformValues = ([position, scale, rotation]: Transform) =>
-	({position: {x: position[0], y: position[1]}, scale: {x: scale[0], y: scale[1]}, rotation})
-
-export const cloneAnimation = (animation: TransformAnimation) =>
-	structuredClone(animation)
-
-export const getTrack = (animation: TransformAnimation, property: AnimatableProperty) =>
-	getByPath<Keyframes>(animation.track, property)
-
-export const hasAnyKeyframes = (animation: TransformAnimation) =>
-	ANIMATION_CHANNELS.some(({path}) => getTrack(animation, path).length)
-
-export const getTransformValue = (transform: Transform, property: AnimatableProperty) =>
-	getByPath<number>(transformValues(transform), property)
 
 export const getAnimationRows = (animation: TransformAnimation | undefined, time: number) =>
 	ANIMATION_CHANNELS.map(channel => {
@@ -52,19 +28,3 @@ export const getKeyframeNav = (rows: readonly {keyframes: Keyframes}[], time: nu
 		animatedCount: rows.filter(({keyframes}) => keyframes.length).length,
 	}
 }
-
-export const setTrackKeyframe = (keyframes: Keyframes, time: number, value: number, enabled = true) => {
-	const index = keyframes.findIndex(([keyframeTime]) => keyframeTime === time)
-	if (!enabled) {
-		if (index >= 0) keyframes.splice(index, 1)
-		return
-	}
-
-	if (index >= 0) keyframes[index] = [time, value]
-	else keyframes.push([time, value])
-	keyframes.sort((a, b) => a[0] - b[0])
-}
-
-export const setAnimationKeyframe = (
-	animation: TransformAnimation, property: AnimatableProperty, transform: Transform, time: number, enabled = true,
-) => setTrackKeyframe(getTrack(animation, property), time, getTransformValue(transform, property), enabled)

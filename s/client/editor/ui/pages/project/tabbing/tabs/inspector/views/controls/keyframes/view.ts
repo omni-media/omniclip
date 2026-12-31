@@ -1,7 +1,7 @@
 
 import {html} from 'lit'
 import {shadow, useCss} from '@e280/sly'
-import {Item, ms, resolveTransformAnimation} from "@omnimedia/omnitool"
+import {Item, ms} from "@omnimedia/omnitool"
 
 import styleCss from './style.css.js'
 import {controlsStyles} from '../styles.css.js'
@@ -14,7 +14,6 @@ import {
 	clamp,
 	getAnimationRows,
 	getKeyframeNav,
-	setAnimationKeyframe,
 	type AnimatableProperty,
 	type SpatialLike
 } from './utils.js'
@@ -27,9 +26,6 @@ export const KeyframesControls = shadow((context: EditorContext, item: Item.Text
 
 	const index = context.session.index
 	const spatial = index.getItemMaybe<SpatialLike>(item.spatialId)
-	const animationItem = (item.animationIds ?? [])
-		.map(id => index.getItemMaybe<Item.Animation>(id))
-		.find(animation => animation?.anims.transform)
 
 	if (!spatial || spatial.enabled === false) return html`
 		<wa-details icon-placement="start" class="animations-panel">
@@ -40,25 +36,12 @@ export const KeyframesControls = shadow((context: EditorContext, item: Item.Text
 
 	const laneStart = index.getItemLaneStart(item.id, context.session.$viewedItemId())
 	const localTime = clamp(context.session.$playhead() - laneStart, 0, item.duration)
+	const {animation: animationItem, setKeyframes} = context.session.transformAt(item, localTime)
 	const animation = animationItem?.anims.transform
-
-	const transform = animation
-		? resolveTransformAnimation(localTime, animation)
-		: spatial.transform
 
 	const progress = Math.round(localTime / item.duration * 100)
 	const rows = getAnimationRows(animation, localTime)
 	const {previousTime, nextTime, animatedCount} = getKeyframeNav(rows, localTime)
-
-	const setKeyframes = (
-		properties: readonly AnimatableProperty[],
-		enabled = true
-	) => {
-		context.session.updateTransformAnimation(item, transform, draft => {
-			for (const property of properties)
-				setAnimationKeyframe(draft, property, transform, localTime, enabled)
-		})
-	}
 
 	const toggleKeyframe = (property: AnimatableProperty, active: boolean) => setKeyframes([property], !active)
 	const addAllKeyframes = () => setKeyframes(ANIMATION_CHANNELS.map(({path}) => path))
