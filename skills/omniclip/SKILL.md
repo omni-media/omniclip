@@ -9,6 +9,7 @@ description: Navigate the Omniclip editor, find its controls, and understand pro
 - Double-click a Stack or Sequence to view its contents. Use the timeline breadcrumb to leave it. Right-click a clip to wrap it in a Stack or Sequence.
 - Media imports and browses footage. Text adds titles and captions. The inspector edits the selected item.
 - In the inspector's Speed section, adjust Rate to change playback speed. For audio and combined clips, Keep pitch preserves the audio pitch when the rate changes.
+- The inspector recognizes applied animation presets and audio fades by their labels and anchor edges. Preserve those when editing a preset so its controls remain available.
 - The Audio panel controls master gain and mute. Export renders and saves the project. Shortcuts in the top bar lists keyboard controls.
 - Settings in the top bar shows project settings. Changing canvas format requires a resolution and matching aspect ratio. This does not resize or reposition clips. Settings changes are separate from timeline undo history.
 

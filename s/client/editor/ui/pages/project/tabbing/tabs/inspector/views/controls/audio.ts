@@ -4,6 +4,7 @@ import {shadow, useCss} from "@e280/sly"
 import {Item} from "@omnimedia/omnitool"
 
 import {SpeedControls} from "./speed.js"
+import {FadesControls} from "./fades.js"
 import {TagControls} from "./tags/view.js"
 import {valueOf} from "./filters/utils.js"
 import {controlsStyles} from "./styles.css.js"
@@ -138,11 +139,7 @@ export const AudioControls = shadow((context: EditorContext, item: Item.Audio) =
 				${SpeedControls(context, item)}
 				${TagControls(context, item.id)}
 			`,
-			effects: html`
-				<div class="controls-group">
-					<p class="muted">Audio effects are not wired yet.</p>
-				</div>
-			`,
+			effects: html`${FadesControls(context, item)}`,
 			ai: html`
 				${CaptionsControls(context, item)}
 			`,
